@@ -123,6 +123,10 @@ ONSURE 저장소는 **GitHub Actions를 사용하지 않습니다.**
 - 실제 Payment Provider와 Production Model Telemetry
 - 독립 OTester·OAudit와 Human Acceptance
 
+외부 OTester/OAudit 영수증의 서명·결속·재사용 검증 및 관리 API는 구현되어 있다. 실제 별도
+trust domain이 발급한 영수증은 아직 `NOT_RUN`이며, 운영 설정과 절차는
+[`docs/assurance/EXTERNAL_OTESTER_OAUDIT_RECEIPT_IMPORT.md`](docs/assurance/EXTERNAL_OTESTER_OAUDIT_RECEIPT_IMPORT.md)를 따른다.
+
 ## 로컬 단일 검증
 
 범용 검증은 대상 저장소에 ONSure 전용 Manifest나 ORUDA/OReport 연결을 요구하지 않는다.
@@ -338,7 +342,7 @@ VS Code Extension Host E2E는 고정 컨테이너와 offline network에서
 
 ```text
 Assurance      SELF_VALIDATION_PASS_NONFINAL / INDEPENDENT_OTESTER_OAUDIT_NOT_RUN
-Universality   HOLD / OREPORT_FAIL / NEUTRAL_REVIEWED_PACK_NOT_RUN
+Universality   HOLD / OREPORT_FAIL / NEUTRAL_FIXTURE_REVIEWED_PASS_NONFINAL / REAL_NEUTRAL_NOT_RUN
 MVP Full-Chain NOT_RUN
 FinalLock      false
 Production GO  false

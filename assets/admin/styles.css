@@ -140,6 +140,12 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 8px 
 .comparison-node.improved { border-left: 3px solid var(--green); }
 .comparison-node.regressed { border-left: 3px solid var(--red); }
 .comparison-node.unchanged { border-left: 3px solid var(--line); }
+.external-assurance-details { border-top-color: #3d5f4b; }
+.assurance-node { border-left: 3px solid var(--line); }
+.assurance-node.verified_pass { border-left-color: var(--green); }
+.assurance-node.verified_fail, .assurance-node.rejected { border-left-color: var(--red); }
+.assurance-node.imported_unverified, .assurance-node.replayed { border-left-color: var(--amber); }
+.external-assurance-comparison { border-top-color: #604b78; }
 .understanding-list { display: grid; gap: 16px; margin-top: 18px; }
 .understanding-card { padding: 18px; border: 1px solid #4e4770; border-radius: 10px; background: #151226; }
 .understanding-card h3 { margin: 0; }

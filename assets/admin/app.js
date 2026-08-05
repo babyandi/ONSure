@@ -95,8 +95,10 @@
       article.append(header);
       const boundary = document.createElement("p");
       boundary.className = "trust-boundary";
-      boundary.textContent = `${score.validation_outcome} · OTester ${score.trust_gate?.independent_otester || "NOT_RUN"} · OAudit ${score.trust_gate?.independent_oaudit || "NOT_RUN"} · Final claim DENIED`;
+      const external = validation.external_assurance || {};
+      boundary.textContent = `${score.validation_outcome} · OTester ${assuranceState(external.otester || external.independent_otester)} · OAudit ${assuranceState(external.oaudit || external.independent_oaudit)} · Final claim DENIED`;
       article.append(boundary);
+      article.append(externalAssuranceDetails(validation));
       article.append(scoreSummary(score));
       article.append(scoreNodes("평가 영역", score.assessment_domains || []));
       article.append(scoreNodes("4차 검증 단계", score.phases || []));
@@ -111,8 +113,74 @@
         : "비교 기준 실행 없음: 다음 재검증부터 Before/After를 표시합니다.";
       article.append(compare);
       if (comparison.contract) article.append(comparisonDetails(comparison));
+      if (validation.external_assurance_comparison?.contract) {
+        article.append(externalAssuranceComparison(validation.external_assurance_comparison));
+      }
       root.append(article);
     }
+  }
+
+  function assuranceState(value) {
+    if (typeof value === "string") return value.toUpperCase();
+    if (!value || typeof value !== "object") return "NOT_IMPORTED";
+    const state = String(value.state || "NOT_IMPORTED").toUpperCase();
+    const decision = String(value.decision || "").toUpperCase();
+    return state === "VERIFIED" && decision ? `VERIFIED_${decision}` : state;
+  }
+
+  function externalAssuranceDetails(validation) {
+    const details = document.createElement("details");
+    details.className = "score-details external-assurance-details";
+    const summary = document.createElement("summary");
+    const external = validation.external_assurance || {};
+    const observations = validation.observation_summary || external.observation_summary || {};
+    summary.textContent = `독립 증적 · 검증 ${Number(observations.verified_count || 0)} · 거부 ${Number(observations.rejected_count || 0)} · 점수 영향 ${external.score_effect || "NONE_SEPARATE_TRUST_GATE"}`;
+    details.append(summary);
+    for (const [label, key, statusKey] of [["OTester", "otester", "independent_otester"], ["OAudit", "oaudit", "independent_oaudit"]]) {
+      const receipt = external[key] || {
+        state: external[statusKey] || "NOT_IMPORTED",
+        receipt_sha256: external[`${statusKey}_receipt_sha256`],
+        receipt_id: external[`${statusKey}_receipt_id`],
+        decision: external[`${statusKey}_external_decision`],
+        binding_state: external.binding_state
+      };
+      const row = document.createElement("div");
+      row.className = `score-node assurance-node ${assuranceState(receipt).toLowerCase()}`;
+      const identity = document.createElement("strong");
+      identity.textContent = `${label} · ${assuranceState(receipt)}`;
+      const digest = document.createElement("span");
+      digest.textContent = `receipt ${compactDigest(receipt.receipt_sha256)} · id ${receipt.receipt_id || "NOT_RUN"} · key ${receipt.key_id || "REGISTRY_VERIFIED"}`;
+      const binding = document.createElement("p");
+      binding.textContent = `Exact run 결속: ${receipt.binding_state || receipt.source_binding || "NOT_VERIFIED"}`;
+      const boundary = document.createElement("p");
+      boundary.className = "improvement-guide";
+      boundary.textContent = "독립 신뢰 증적이며 self-validation 점수와 Final claim을 변경하지 않습니다.";
+      row.append(identity, digest, binding, boundary);
+      details.append(row);
+    }
+    return details;
+  }
+
+  function externalAssuranceComparison(comparison) {
+    const details = document.createElement("details");
+    details.className = "score-details comparison-details external-assurance-comparison";
+    const summary = document.createElement("summary");
+    summary.textContent = `독립 증적 Before/After · 검증 receipt ${Number(comparison.verified_receipt_delta || 0) >= 0 ? "+" : ""}${Number(comparison.verified_receipt_delta || 0)} · 점수 Δ 0`;
+    details.append(summary);
+    for (const [label, value] of [["OTester", comparison.otester], ["OAudit", comparison.oaudit]]) {
+      if (!value) continue;
+      const row = document.createElement("div");
+      row.className = "score-node assurance-node";
+      const identity = document.createElement("strong");
+      identity.textContent = label;
+      const state = document.createElement("span");
+      state.textContent = `${value.before || "NOT_IMPORTED"} → ${value.after || "NOT_IMPORTED"}`;
+      const diagnosis = document.createElement("p");
+      diagnosis.textContent = value.diagnosis || comparison.diagnosis || "독립 증적 상태가 변경됐습니다.";
+      row.append(identity, state, diagnosis);
+      details.append(row);
+    }
+    return details;
   }
 
   function scoreSummary(score) {

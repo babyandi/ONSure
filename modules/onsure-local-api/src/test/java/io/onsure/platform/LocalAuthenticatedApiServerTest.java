@@ -78,6 +78,10 @@ class LocalAuthenticatedApiServerTest {
             assertTrue(script.body().contains("점수 EXCLUDED (실행 Receipt 필요)"));
             assertTrue(script.body().contains("evidence_sha256"));
             assertTrue(script.body().contains("inference_confidence"));
+            assertTrue(script.body().contains("external_assurance"));
+            assertTrue(script.body().contains("score_effect"));
+            assertTrue(LocalAuthenticatedApiServer.routePaths()
+                    .contains("/v1/validation-scorecards/assurance-receipts"));
             assertTrue(!script.body().contains("localStorage"));
             assertTrue(!script.body().contains("sessionStorage"));
 

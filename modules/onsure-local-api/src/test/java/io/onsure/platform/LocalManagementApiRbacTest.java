@@ -45,6 +45,7 @@ class LocalManagementApiRbacTest {
                       operationId: getHealth
                       responses: {'200': {description: healthy}}
                 """);
+        gitCommit(neutral);
         LocalAuthenticatedApiServer server = new LocalAuthenticatedApiServer(workspace, ADMIN, Map.of(
                 "ONSURE_LOCAL_API_VIEWER_TOKEN", VIEWER,
                 "ONSURE_LOCAL_API_OPERATOR_TOKEN", OPERATOR,
@@ -85,11 +86,66 @@ class LocalManagementApiRbacTest {
             HttpResponse<String> universal = post(port, "/v1/programs/validate", OPERATOR, Map.of(
                     "project_id", "project", "target_id", "neutral", "profile", "UNIVERSAL"));
             assertEquals(200, universal.statusCode(), universal.body());
-            assertEquals("UNIVERSAL", json(universal).path("profile").asText());
-            assertEquals("NOT_RUN", json(universal).path("decision").asText());
-            assertTrue(json(universal).path("receipt_sha256").asText().matches("[0-9a-f]{64}"));
+            JsonNode universalBody = json(universal);
+            assertEquals("UNIVERSAL", universalBody.path("profile").asText());
+            assertEquals("NOT_RUN", universalBody.path("decision").asText());
+            assertTrue(universalBody.path("receipt_sha256").asText().matches("[0-9a-f]{64}"));
+            String universalRunId = universalBody.path("run_id").asText();
+            Path universalRunRoot = Path.of(universalBody.path("run_root").asText());
+            for (String manifest : java.util.List.of(
+                    "external-assurance-policy.json", "external-assurance-permit.json",
+                    "external-assurance-toolchain.json", "external-assurance-binding.json")) {
+                assertTrue(Files.isRegularFile(universalRunRoot.resolve(manifest)), manifest);
+                assertFalse(mapper.readTree(universalRunRoot.resolve(manifest).toFile())
+                        .path("final_claim_allowed").asBoolean(true), manifest);
+            }
+            assertEquals("EXTERNAL_RECEIPT_IMPORT_ONLY", mapper.readTree(universalRunRoot
+                    .resolve("external-assurance-policy.json").toFile()).path("scope").asText());
+            Path nonGit = temp.resolve("non-git-source");
+            Files.createDirectories(nonGit);
+            Files.writeString(nonGit.resolve("openapi.yaml"), Files.readString(neutral.resolve("openapi.yaml")));
+            assertEquals(200, post(port, "/v1/programs", OPERATOR,
+                    registration(nonGit, "non-git")).statusCode());
+            JsonNode nonGitRun = json(post(port, "/v1/programs/validate", OPERATOR, Map.of(
+                    "project_id", "project", "target_id", "non-git", "profile", "UNIVERSAL")));
+            Path nonGitRunRoot = Path.of(nonGitRun.path("run_root").asText());
+            assertFalse(Files.exists(nonGitRunRoot.resolve("external-assurance-binding.json")));
+            JsonNode nonGitStatus = json(get(port,
+                    "/v1/validation-scorecards/assurance-receipts?project_id=project&target_id=non-git&run_id="
+                            + nonGitRun.path("run_id").asText(), VIEWER));
+            assertEquals("NOT_CONFIGURED", nonGitStatus.path("state").asText());
+            String assurancePath = "/v1/validation-scorecards/assurance-receipts"
+                    + "?project_id=project&target_id=neutral&run_id=" + universalRunId;
+            HttpResponse<String> assuranceStatus = get(port, assurancePath, VIEWER);
+            assertEquals(200, assuranceStatus.statusCode(), assuranceStatus.body());
+            assertEquals("NOT_IMPORTED", json(assuranceStatus).path("independent_otester").asText());
+            assertEquals("NOT_IMPORTED", json(assuranceStatus).path("independent_oaudit").asText());
+            assertEquals("VERIFIED_EXACT_RUN", json(assuranceStatus).path("binding_state").asText());
+            assertEquals("NONE_SEPARATE_TRUST_GATE", json(assuranceStatus).path("score_effect").asText());
+            assertEquals(400, get(port, assurancePath + "&unexpected=true", VIEWER).statusCode());
+            Map<String, Object> externalImport = Map.of(
+                    "project_id", "project", "target_id", "neutral", "run_id", universalRunId,
+                    "receipt", Map.of("contract", "INVALID_TEST_RECEIPT"));
+            assertEquals(403, post(port, "/v1/validation-scorecards/assurance-receipts",
+                    VIEWER, externalImport).statusCode());
+            assertEquals(403, post(port, "/v1/validation-scorecards/assurance-receipts",
+                    OPERATOR, externalImport).statusCode());
+            assertEquals(403, post(port, "/v1/validation-scorecards/assurance-receipts",
+                    APPROVER, externalImport).statusCode());
+            HttpResponse<String> rejectedImport = post(port,
+                    "/v1/validation-scorecards/assurance-receipts", ADMIN, externalImport);
+            assertEquals(400, rejectedImport.statusCode(), rejectedImport.body());
+            String acceptedDigest = "a".repeat(64);
+            Map<String, Object> acceptedAudit = LocalAuthenticatedApiServer
+                    .externalAssuranceImportAuditDetails("project", "neutral", universalRunId, Map.of(
+                            "imported_receipt_type", "OTESTER",
+                            "imported_receipt_sha256", acceptedDigest,
+                            "verification_decision", "VERIFIED"));
+            assertEquals("OTESTER", acceptedAudit.get("receipt_type"));
+            assertEquals(acceptedDigest, acceptedAudit.get("receipt_sha256"));
+            assertEquals("VERIFIED", acceptedAudit.get("verification_decision"));
             JsonNode programs = json(get(port, "/v1/programs", VIEWER));
-            assertEquals(2, programs.path("program_count").asInt());
+            assertEquals(3, programs.path("program_count").asInt());
 
             HttpResponse<String> requested = post(port, "/v1/gateway-settings/requests", ADMIN, Map.of(
                     "provider", "local-mock", "model", "new-model", "requests_per_second", 20,
@@ -103,8 +159,11 @@ class LocalManagementApiRbacTest {
             assertEquals(200, approved.statusCode(), approved.body());
             assertEquals("APPROVED_PENDING_EXTERNAL_APPLY", json(approved).path("state").asText());
             JsonNode audit = json(get(port, "/v1/audit-events", VIEWER));
-            assertEquals(6, audit.path("event_count").asInt());
+            assertEquals(9, audit.path("event_count").asInt());
             assertTrue(audit.path("chain_valid").asBoolean());
+            assertEquals("EXTERNAL_ASSURANCE_RECEIPT_IMPORT",
+                    audit.path("events").get(2).path("action").asText());
+            assertEquals("REJECTED", audit.path("events").get(2).path("outcome").asText());
         } finally {
             server.stop();
         }
@@ -140,5 +199,19 @@ class LocalManagementApiRbacTest {
     private JsonNode json(HttpResponse<String> response) throws Exception {
         assertEquals(200, response.statusCode(), response.body());
         return mapper.readTree(response.body());
+    }
+
+    private static void gitCommit(Path repository) throws Exception {
+        run(repository, "git", "init", "-q");
+        run(repository, "git", "add", ".");
+        run(repository, "git", "-c", "user.name=ONSure Test", "-c",
+                "user.email=onsure-test@example.invalid", "commit", "-q", "-m", "fixture");
+    }
+
+    private static void run(Path directory, String... command) throws Exception {
+        Process process = new ProcessBuilder(command).directory(directory.toFile())
+                .redirectErrorStream(true).start();
+        String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        assertEquals(0, process.waitFor(), output);
     }
 }

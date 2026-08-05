@@ -23,6 +23,8 @@ final class LocalManagementOverviewService {
     private static final long MAX_JSON_BYTES = 10_485_760L;
     private static final int MAX_PROGRAMS = 200;
     private static final int MAX_RUNS_PER_PROGRAM = 100;
+    private static final String EXTERNAL_BINDING_CONTRACT =
+            "ONSURE_EXTERNAL_ASSURANCE_BINDING_V1";
     private final Path workspaceRoot;
     private final Map<String, String> environment;
     private final HttpClient httpClient;
@@ -60,10 +62,12 @@ final class LocalManagementOverviewService {
         result.put("improvement_candidate_count", improvements);
         result.put("improvement_proof", documentState(
                 workspaceRoot.resolve(".onsure/improvement-evidence/improvement-proof.json")));
+        long otesterVerified = verifiedExternal(programs, "independent_otester");
+        long oauditVerified = verifiedExternal(programs, "independent_oaudit");
         result.put("assurance", Map.of(
                 "self_validation", "NONFINAL",
-                "independent_otester", "NOT_RUN",
-                "independent_oaudit", "NOT_RUN",
+                "independent_otester", "VERIFIED " + otesterVerified + " / " + programs.size(),
+                "independent_oaudit", "VERIFIED " + oauditVerified + " / " + programs.size(),
                 "production_go", false,
                 "final_claim_allowed", false));
         return Map.copyOf(result);
@@ -172,6 +176,9 @@ final class LocalManagementOverviewService {
                     result.put("comparison", ValidationScorecardComparison.compare(
                             run.getFileName().toString(), scorecard, currentRunId, currentScorecard));
                 }
+                result.put("external_assurance_comparison", externalAssuranceComparison(
+                        run.getFileName().toString(), externalAssurance(run, report),
+                        currentRunId, externalAssurance(targetRoot.resolve(currentRunId), currentReport)));
                 return Map.copyOf(result);
             }
         }
@@ -232,6 +239,9 @@ final class LocalManagementOverviewService {
             }
             result.put("scorecard", scorecard != null && scorecard.isObject()
                     ? mapper.convertValue(scorecard, Map.class) : Map.of("state", "NOT_RUN"));
+            Map<String, Object> externalAssurance = externalAssurance(run, report);
+            result.put("external_assurance", externalAssurance);
+            result.put("observation_summary", observationSummary(externalAssurance));
             result.put("comparison", Map.of("state", "NOT_RUN_NO_COMPARABLE_BASELINE"));
             PostgresqlValidationScoreStore store = new PostgresqlValidationScoreStore(environment);
             if (store.configured()) {
@@ -355,6 +365,220 @@ final class LocalManagementOverviewService {
             return new ScoreEvidence(false, "REPORT_RECEIPT_SOURCE_MISMATCH", actualReceiptSha256);
         }
         return new ScoreEvidence(true, "RECEIPT_AND_SCORECARD_VERIFIED", actualReceiptSha256);
+    }
+
+    Map<String, Object> externalAssuranceStatus(
+            String projectId, String targetId, String runId) throws Exception {
+        RunBinding run = requireExternalAssuranceRun(projectId, targetId, runId);
+        return externalAssurance(run.run(), run.report());
+    }
+
+    Map<String, Object> importExternalAssurance(
+            String projectId, String targetId, String runId, byte[] receiptJson) throws Exception {
+        RunBinding run = requireExternalAssuranceRun(projectId, targetId, runId);
+        ExternalAssuranceReceiptService.ExpectedBinding expected = expectedBinding(
+                projectId, targetId, run.run(), run.report());
+        return externalAssuranceService().importReceipt(receiptJson, expected);
+    }
+
+    private RunBinding requireExternalAssuranceRun(
+            String projectId, String targetId, String runId) throws Exception {
+        if (safeId(projectId) == null || safeId(targetId) == null
+                || runId == null || !runId.matches("[A-Za-z0-9._-]{1,160}")) {
+            throw new IllegalArgumentException("EXTERNAL_ASSURANCE_RUN_ID_INVALID");
+        }
+        JsonNode targets = readJson(workspaceRoot.resolve(".onsure/product-catalog/targets.json"));
+        boolean registered = false;
+        if (targets != null && targets.isArray()) {
+            for (JsonNode value : targets) {
+                if (projectId.equals(value.path("projectId").asText())
+                        && targetId.equals(value.path("target").path("targetId").asText())) {
+                    registered = true;
+                    break;
+                }
+            }
+        }
+        if (!registered) throw new IllegalArgumentException("EXTERNAL_ASSURANCE_TARGET_NOT_REGISTERED");
+        Path run = workspaceRoot.resolve(".onsure/validation-data")
+                .resolve(targetId).resolve(runId).normalize();
+        if (!safeDirectory(run)) throw new IllegalArgumentException("EXTERNAL_ASSURANCE_RUN_NOT_FOUND");
+        JsonNode report = readJson(run.resolve("validation-report.json"));
+        if (report == null || !projectId.equals(report.path("projectId").asText())
+                || !targetId.equals(report.path("targetId").asText())) {
+            throw new IllegalArgumentException("EXTERNAL_ASSURANCE_RUN_REPORT_INVALID");
+        }
+        ScoreEvidence evidence = scoreEvidence(run, report, report.path("scorecard"));
+        if (!evidence.valid()) {
+            throw new IllegalArgumentException("EXTERNAL_ASSURANCE_SELF_RECEIPT_INVALID:" + evidence.reason());
+        }
+        return new RunBinding(run, report);
+    }
+
+    private Map<String, Object> externalAssurance(Path run, JsonNode report) {
+        try {
+            ExternalAssuranceReceiptService.ExpectedBinding expected = expectedBinding(
+                    report.path("projectId").asText(), report.path("targetId").asText(), run, report);
+            Map<String, Object> status = new LinkedHashMap<>(
+                    externalAssuranceService().status(expected.assuranceRunId()));
+            status.put("binding_state", "VERIFIED_EXACT_RUN");
+            status.put("score_effect", "NONE_SEPARATE_TRUST_GATE");
+            status.put("final_claim_allowed", false);
+            return Map.copyOf(status);
+        } catch (Exception unavailable) {
+            String reason = safeReason(unavailable);
+            return Map.ofEntries(
+                    Map.entry("contract", ExternalAssuranceReceiptService.STATUS_CONTRACT),
+                    Map.entry("state", "NOT_CONFIGURED"),
+                    Map.entry("reason", reason),
+                    Map.entry("independent_otester", "NOT_IMPORTED"),
+                    Map.entry("independent_oaudit", "NOT_IMPORTED"),
+                    Map.entry("binding_state", "NOT_VERIFIED"),
+                    Map.entry("score_effect", "NONE_SEPARATE_TRUST_GATE"),
+                    Map.entry("final_claim_allowed", false));
+        }
+    }
+
+    private ExternalAssuranceReceiptService.ExpectedBinding expectedBinding(
+            String projectId, String targetId, Path run, JsonNode report) throws Exception {
+        JsonNode binding = readJson(run.resolve("external-assurance-binding.json"));
+        if (binding == null || !EXTERNAL_BINDING_CONTRACT.equals(binding.path("contract").asText())) {
+            throw new IllegalStateException("EXTERNAL_ASSURANCE_BINDING_NOT_CONFIGURED");
+        }
+        String workspaceId = registeredWorkspaceId(projectId);
+        String commit = externalSubjectCommit(report);
+        String source = report.path("snapshotSourceDigest").asText();
+        Path receiptFile = run.resolve(UniversalValidationRunner.RECEIPT_FILE).normalize();
+        Path evidenceFile = run.resolve("evidence.json").normalize();
+        JsonNode receipt = readJson(receiptFile);
+        if (receipt == null || !safeFile(evidenceFile)) {
+            throw new IllegalStateException("EXTERNAL_ASSURANCE_RUN_EVIDENCE_INVALID");
+        }
+        Path policyFile = boundRunFile(run, binding, "policy_file");
+        Path permitFile = boundRunFile(run, binding, "permit_file");
+        Path toolchainFile = boundRunFile(run, binding, "toolchain_evidence_file");
+        JsonNode permit = readJson(permitFile);
+        String permitId = permit == null ? "" : permit.path("permit_id").asText();
+        String assuranceRunId = binding.path("assurance_run_id").asText();
+        String environmentDigest = receipt.path("environment_evidence").path("sha256").asText();
+        ExternalAssuranceReceiptService.ExpectedBinding expected =
+                new ExternalAssuranceReceiptService.ExpectedBinding(
+                        workspaceId, commit, source, Hashing.file(policyFile), permitId,
+                        assuranceRunId, Hashing.file(receiptFile), Hashing.file(evidenceFile),
+                        environmentDigest, Hashing.file(toolchainFile));
+        if (!targetId.equals(binding.path("target_id").asText())
+                || !run.getFileName().toString().equals(binding.path("run_id").asText())
+                || !expected.universalReceiptDigest().equals(
+                        report.path("universalReceiptSha256").asText())) {
+            throw new IllegalStateException("EXTERNAL_ASSURANCE_BINDING_MISMATCH");
+        }
+        return expected;
+    }
+
+    private static String externalSubjectCommit(JsonNode report) {
+        return report.path("targetRepositoryCommit").asText("");
+    }
+
+    private Path boundRunFile(Path run, JsonNode binding, String field) {
+        String relative = binding.path(field).asText("");
+        if (!relative.matches("[A-Za-z0-9._/-]{1,240}") || relative.startsWith("/")
+                || relative.contains("..")) {
+            throw new IllegalStateException("EXTERNAL_ASSURANCE_BINDING_PATH_INVALID:" + field);
+        }
+        Path file = run.resolve(relative).normalize();
+        if (!file.startsWith(run) || !safeFile(file)) {
+            throw new IllegalStateException("EXTERNAL_ASSURANCE_BINDING_FILE_INVALID:" + field);
+        }
+        return file;
+    }
+
+    private String registeredWorkspaceId(String projectId) throws Exception {
+        JsonNode projects = readJson(workspaceRoot.resolve(".onsure/product-catalog/projects.json"));
+        if (projects != null && projects.isArray()) {
+            for (JsonNode project : projects) {
+                if (projectId.equals(project.path("projectId").asText())) {
+                    String workspaceId = project.path("workspaceId").asText();
+                    if (workspaceId.matches("[A-Za-z0-9._:-]{1,128}")) return workspaceId;
+                }
+            }
+        }
+        throw new IllegalStateException("EXTERNAL_ASSURANCE_WORKSPACE_NOT_REGISTERED");
+    }
+
+    private ExternalAssuranceReceiptService externalAssuranceService() {
+        Path root = workspaceRoot.resolve(".onsure/external-assurance").normalize();
+        String configured = environment.get("ONSURE_EXTERNAL_ASSURANCE_TRUSTED_REGISTRY");
+        Path registry = configured == null || configured.isBlank()
+                ? root.resolve("trusted-authority-registry.json")
+                : Path.of(configured).toAbsolutePath().normalize();
+        return new ExternalAssuranceReceiptService(root, registry);
+    }
+
+    private static Map<String, Object> observationSummary(Map<String, Object> status) {
+        long verified = List.of("independent_otester", "independent_oaudit").stream()
+                .map(status::get).filter(value -> value instanceof String text
+                        && text.startsWith("VERIFIED_EXTERNAL_")).count();
+        return Map.of(
+                "imported_count", verified, "verified_count", verified,
+                "rejected_count", 0, "replayed_count", 0,
+                "final_claim_allowed", false);
+    }
+
+    private static Map<String, Object> externalAssuranceComparison(
+            String baselineRunId, Map<String, Object> baseline,
+            String currentRunId, Map<String, Object> current) {
+        String beforeOtester = assuranceValue(baseline, "independent_otester");
+        String afterOtester = assuranceValue(current, "independent_otester");
+        String beforeOaudit = assuranceValue(baseline, "independent_oaudit");
+        String afterOaudit = assuranceValue(current, "independent_oaudit");
+        int beforeVerified = verifiedCount(beforeOtester, beforeOaudit);
+        int afterVerified = verifiedCount(afterOtester, afterOaudit);
+        return Map.ofEntries(
+                Map.entry("contract", "ONSURE_EXTERNAL_ASSURANCE_COMPARISON_V1"),
+                Map.entry("baseline_run_id", baselineRunId),
+                Map.entry("current_run_id", currentRunId),
+                Map.entry("otester", assuranceChange(beforeOtester, afterOtester)),
+                Map.entry("oaudit", assuranceChange(beforeOaudit, afterOaudit)),
+                Map.entry("verified_receipt_delta", afterVerified - beforeVerified),
+                Map.entry("score_delta_points", 0),
+                Map.entry("diagnosis", "Independent evidence changed separately from self-validation scoring."),
+                Map.entry("final_claim_allowed", false));
+    }
+
+    private static Map<String, Object> assuranceChange(String before, String after) {
+        return Map.of(
+                "before", before, "after", after,
+                "change", before.equals(after) ? "UNCHANGED" : "TRUST_EVIDENCE_CHANGED",
+                "diagnosis", before.equals(after)
+                        ? "독립 증적 상태가 동일합니다."
+                        : "독립 증적 상태가 변경됐으며 self-validation 점수에는 반영되지 않습니다.");
+    }
+
+    private static String assuranceValue(Map<String, Object> status, String field) {
+        Object value = status.get(field);
+        return value instanceof String text ? text : "NOT_IMPORTED";
+    }
+
+    private static int verifiedCount(String... values) {
+        int result = 0;
+        for (String value : values) if (value.startsWith("VERIFIED_EXTERNAL_")) result++;
+        return result;
+    }
+
+    private static long verifiedExternal(List<Map<String, Object>> programs, String field) {
+        return programs.stream().filter(program -> {
+            Object validation = program.get("latest_validation");
+            if (!(validation instanceof Map<?, ?> value)) return false;
+            Object external = value.get("external_assurance");
+            if (!(external instanceof Map<?, ?> assurance)) return false;
+            Object status = assurance.get(field);
+            return status instanceof String text && text.startsWith("VERIFIED_EXTERNAL_");
+        }).count();
+    }
+
+    private static String safeReason(Exception failure) {
+        String message = failure.getMessage();
+        return message != null && message.matches("[A-Z0-9_.:-]{1,240}")
+                ? message : failure.getClass().getSimpleName();
     }
 
     private Map<String, Object> gateway() {
@@ -528,6 +752,8 @@ final class LocalManagementOverviewService {
             return 47312;
         }
     }
+
+    private record RunBinding(Path run, JsonNode report) {}
 
     private record ScoreEvidence(boolean valid, String reason, String receiptSha256) {}
 }

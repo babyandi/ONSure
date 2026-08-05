@@ -12,6 +12,8 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -44,6 +46,7 @@ public final class LocalAuthenticatedApiServer {
             "/v1/programs/understand/approval-consumptions",
             "/v1/programs/understand/inferred-e2e-runs",
             "/v1/validation-scorecards",
+            "/v1/validation-scorecards/assurance-receipts",
             "/v1/gateway-settings/requests", "/v1/gateway-settings/approvals", "/v1/audit-events");
 
     private final ObjectMapper mapper = new ObjectMapper()
@@ -138,6 +141,8 @@ public final class LocalAuthenticatedApiServer {
                 this::programUnderstandingInferredE2ERuns));
         server.createContext("/v1/validation-scorecards", authenticated(
                 LocalAccessControl.Permission.VIEW, this::validationScorecards));
+        server.createContext("/v1/validation-scorecards/assurance-receipts", authenticated(
+                LocalAccessControl.Permission.VIEW, this::externalAssuranceReceipts));
         server.createContext("/v1/gateway-settings/requests", authenticated(
                 LocalAccessControl.Permission.VIEW, this::gatewaySettingRequests));
         server.createContext("/v1/gateway-settings/approvals", authenticated(
@@ -446,6 +451,99 @@ public final class LocalAuthenticatedApiServer {
                 }).count(),
                 "interpretation", "Evidence coverage only; independent assurance and final approval remain separate.",
                 "final_claim_allowed", false));
+    }
+
+    private void externalAssuranceReceipts(HttpExchange exchange) throws Exception {
+        LocalAccessControl.Identity identity = identity(exchange);
+        LocalManagementOverviewService overview = new LocalManagementOverviewService(workspaceRoot, environment,
+                java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build());
+        if ("GET".equals(exchange.getRequestMethod())) {
+            Map<String, String> query = requiredAssuranceQuery(exchange.getRequestURI());
+            respond(exchange, 200, overview.externalAssuranceStatus(
+                    query.get("project_id"), query.get("target_id"), query.get("run_id")));
+            return;
+        }
+        if (!"POST".equals(exchange.getRequestMethod())) {
+            respond(exchange, 405, error("METHOD_NOT_ALLOWED", "GET or POST is required."));
+            return;
+        }
+        if (!LocalAccessControl.allowed(identity, LocalAccessControl.Permission.IMPORT_ASSURANCE_RECEIPT)) {
+            respond(exchange, 403, error("ROLE_PERMISSION_DENIED", "Administrator role is required."));
+            return;
+        }
+        JsonNode request = readJson(exchange);
+        String projectId = requiredAssuranceId(request, "project_id", 128);
+        String targetId = requiredAssuranceId(request, "target_id", 128);
+        String runId = requiredAssuranceId(request, "run_id", 160);
+        JsonNode receipt = request.path("receipt");
+        if (!receipt.isObject()) throw new IllegalArgumentException("EXTERNAL_ASSURANCE_RECEIPT_REQUIRED");
+        try {
+            Map<String, Object> imported = overview.importExternalAssurance(
+                    projectId, targetId, runId, mapper.writeValueAsBytes(receipt));
+            new LocalManagementAuditLedger(workspaceRoot).append(identity,
+                    "EXTERNAL_ASSURANCE_RECEIPT_IMPORT", "ACCEPTED",
+                    externalAssuranceImportAuditDetails(projectId, targetId, runId, imported));
+            respond(exchange, 200, imported);
+        } catch (Exception rejected) {
+            new LocalManagementAuditLedger(workspaceRoot).append(identity,
+                    "EXTERNAL_ASSURANCE_RECEIPT_IMPORT", "REJECTED", Map.of(
+                            "project_id", projectId, "target_id", targetId, "run_id", runId,
+                            "reason", auditReason(rejected)));
+            throw rejected;
+        }
+    }
+
+    private static Map<String, String> requiredAssuranceQuery(URI uri) {
+        java.util.LinkedHashMap<String, String> query = new java.util.LinkedHashMap<>();
+        String raw = uri.getRawQuery();
+        if (raw != null && !raw.isBlank()) {
+            for (String pair : raw.split("&")) {
+                String[] parts = pair.split("=", 2);
+                String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
+                String value = parts.length == 2 ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8) : "";
+                if (!Set.of("project_id", "target_id", "run_id").contains(key)) {
+                    throw new IllegalArgumentException("EXTERNAL_ASSURANCE_QUERY_UNKNOWN:" + key);
+                }
+                if (query.putIfAbsent(key, value) != null) {
+                    throw new IllegalArgumentException("EXTERNAL_ASSURANCE_QUERY_DUPLICATE");
+                }
+            }
+        }
+        for (String field : java.util.List.of("project_id", "target_id", "run_id")) {
+            String value = query.get(field);
+            int maximum = "run_id".equals(field) ? 160 : 128;
+            if (value == null || !value.matches("[A-Za-z0-9._-]{1," + maximum + "}")) {
+                throw new IllegalArgumentException("EXTERNAL_ASSURANCE_QUERY_INVALID:" + field);
+            }
+        }
+        return Map.copyOf(query);
+    }
+
+    private static String requiredAssuranceId(JsonNode request, String field, int maximum) {
+        String value = request.path(field).asText("");
+        if (!value.matches("[A-Za-z0-9._-]{1," + maximum + "}")) {
+            throw new IllegalArgumentException("EXTERNAL_ASSURANCE_REQUEST_INVALID:" + field);
+        }
+        return value;
+    }
+
+    private static String auditReason(Exception failure) {
+        String message = failure.getMessage();
+        if (message == null || message.isBlank()) return failure.getClass().getSimpleName();
+        String cleaned = message.replaceAll("[^A-Za-z0-9._:-]", "_");
+        return cleaned.substring(0, Math.min(cleaned.length(), 160));
+    }
+
+    static Map<String, Object> externalAssuranceImportAuditDetails(
+            String projectId, String targetId, String runId, Map<String, Object> imported) {
+        return Map.of(
+                "project_id", projectId, "target_id", targetId, "run_id", runId,
+                "receipt_type", String.valueOf(imported.getOrDefault(
+                        "imported_receipt_type", "UNKNOWN")),
+                "receipt_sha256", String.valueOf(imported.getOrDefault(
+                        "imported_receipt_sha256", "UNKNOWN")),
+                "verification_decision", String.valueOf(imported.getOrDefault(
+                        "verification_decision", "UNKNOWN")));
     }
 
     private void programUnderstand(HttpExchange exchange) throws Exception {

@@ -489,6 +489,8 @@ final class LocalProgramManagementService {
         write(reportFile, report);
         write(evidenceFile, evidence);
         write(runRoot.resolve("remediation-plans.json"), remediation);
+        writeExternalAssuranceImportBinding(
+                runRoot, runId, targetId, before.digest(), detected, run, receiptBody);
         TargetProvenanceRunVerifier.Verification provenanceVerification =
                 new TargetProvenanceRunVerifier().verify(runRoot);
         if (!provenanceVerification.valid()) {
@@ -516,6 +518,104 @@ final class LocalProgramManagementService {
                 Map.entry("finding_count", findings.size()), Map.entry("evidence_count", evidence.size()),
                 Map.entry("improvement_candidate_count", remediation.size()),
                 Map.entry("source_mutation_detected", false), Map.entry("final_claim_allowed", false));
+    }
+
+    private void writeExternalAssuranceImportBinding(
+            Path runRoot, String runId, String targetId, String sourceDigest,
+            UniversalValidationProfile.Profile profile, UniversalValidationRunner.RunResult run,
+            JsonNode receipt) throws Exception {
+        String repositoryCommit = receipt.path("target_provenance").path("repository_commit_sha").asText("");
+        if (!repositoryCommit.matches("[0-9a-f]{40}")) {
+            // No surrogate commit is minted. A source-only target cannot satisfy the external
+            // receipt contract's immutable Git subject binding and therefore remains NOT_CONFIGURED.
+            return;
+        }
+        String assuranceRunId = "assurance-" + Hashing.sha256(runId).substring(0, 32);
+        String permitId = "permit-" + Hashing.sha256(
+                targetId + ":" + runId + ":" + sourceDigest + ":" + run.receiptSha256())
+                .substring(0, 32);
+
+        List<Map<String, Object>> policySteps = profile.steps().stream().map(step -> Map.<String, Object>ofEntries(
+                Map.entry("step_id", step.stepId()),
+                Map.entry("phase", step.phase().name()),
+                Map.entry("kind", step.kind().name()),
+                Map.entry("required", step.required()),
+                Map.entry("executable", step.executable()),
+                Map.entry("command_sha256", Hashing.sha256(mapper.valueToTree(step.command()).toString())),
+                Map.entry("dependency_ids", step.dependsOn()),
+                Map.entry("final_claim_allowed", false))).toList();
+        Map<String, Object> policy = new LinkedHashMap<>();
+        policy.put("contract", "ONSURE_EXTERNAL_ASSURANCE_IMPORT_POLICY_V1");
+        policy.put("scope", "EXTERNAL_RECEIPT_IMPORT_ONLY");
+        policy.put("profile_id", profile.profileId());
+        policy.put("target_id", targetId);
+        policy.put("run_id", runId);
+        policy.put("source_tree_sha256", sourceDigest);
+        policy.put("subject_commit_sha", repositoryCommit);
+        policy.put("subject_commit_binding_basis", "GIT_COMMIT");
+        policy.put("technologies", profile.technologies().stream().sorted().toList());
+        policy.put("environment_requirements", profile.environmentRequirements());
+        policy.put("steps", policySteps);
+        policy.put("independent_execution_performed", false);
+        policy.put("final_claim_allowed", false);
+        Path policyFile = runRoot.resolve("external-assurance-policy.json");
+        write(policyFile, policy);
+
+        Map<String, Object> permit = new LinkedHashMap<>();
+        permit.put("contract", "ONSURE_EXTERNAL_ASSURANCE_IMPORT_PERMIT_V1");
+        permit.put("permit_id", permitId);
+        permit.put("assurance_run_id", assuranceRunId);
+        permit.put("allowed_receipt_types", List.of("OTESTER", "OAUDIT"));
+        permit.put("allowed_operation", "VERIFY_AND_IMPORT_ONLY");
+        permit.put("target_id", targetId);
+        permit.put("run_id", runId);
+        permit.put("source_tree_sha256", sourceDigest);
+        permit.put("subject_commit_sha", repositoryCommit);
+        permit.put("universal_receipt_sha256", run.receiptSha256());
+        permit.put("approval_granted", false);
+        permit.put("independent_pass_claimed", false);
+        permit.put("final_claim_allowed", false);
+        Path permitFile = runRoot.resolve("external-assurance-permit.json");
+        write(permitFile, permit);
+
+        Map<String, UniversalValidationRunner.StepResult> results = new java.util.TreeMap<>();
+        for (UniversalValidationRunner.StepResult result : run.steps()) results.put(result.stepId(), result);
+        List<Map<String, Object>> executors = profile.steps().stream().map(step -> {
+            UniversalValidationRunner.StepResult result = results.get(step.stepId());
+            String identity = step.command().isEmpty()
+                    ? "NOT_EXECUTABLE" : Path.of(step.command().get(0)).getFileName().toString();
+            return Map.<String, Object>ofEntries(
+                    Map.entry("step_id", step.stepId()),
+                    Map.entry("executor_identity", identity),
+                    Map.entry("command_sha256", Hashing.sha256(mapper.valueToTree(step.command()).toString())),
+                    Map.entry("environment_sha256", result == null ? "NOT_RUN" : result.environmentSha256()),
+                    Map.entry("output_sha256", result == null ? "NOT_RUN" : result.outputSha256()),
+                    Map.entry("final_claim_allowed", false));
+        }).toList();
+        Map<String, Object> toolchain = new LinkedHashMap<>();
+        toolchain.put("contract", "ONSURE_EXTERNAL_ASSURANCE_TOOLCHAIN_EVIDENCE_V1");
+        toolchain.put("assurance_run_id", assuranceRunId);
+        toolchain.put("environment_evidence", mapper.convertValue(
+                receipt.path("environment_evidence"), Map.class));
+        toolchain.put("executors", executors);
+        toolchain.put("evidence_origin", "ONSURE_SELF_VALIDATION_NONFINAL");
+        toolchain.put("independent_verification", "NOT_RUN");
+        toolchain.put("final_claim_allowed", false);
+        Path toolchainFile = runRoot.resolve("external-assurance-toolchain.json");
+        write(toolchainFile, toolchain);
+
+        Map<String, Object> binding = new LinkedHashMap<>();
+        binding.put("contract", "ONSURE_EXTERNAL_ASSURANCE_BINDING_V1");
+        binding.put("target_id", targetId);
+        binding.put("run_id", runId);
+        binding.put("assurance_run_id", assuranceRunId);
+        binding.put("policy_file", policyFile.getFileName().toString());
+        binding.put("permit_file", permitFile.getFileName().toString());
+        binding.put("toolchain_evidence_file", toolchainFile.getFileName().toString());
+        binding.put("binding_purpose", "EXTERNAL_RECEIPT_IMPORT_ONLY");
+        binding.put("independent_receipts_imported", false);
+        binding.put("final_claim_allowed", false);
+        write(runRoot.resolve("external-assurance-binding.json"), binding);
     }
 
     private List<Map<String, Object>> universalFindings(UniversalValidationRunner.RunResult run) {

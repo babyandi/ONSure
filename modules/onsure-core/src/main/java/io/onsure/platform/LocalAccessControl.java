@@ -12,7 +12,8 @@ import java.util.Set;
 final class LocalAccessControl {
     enum Role { VIEWER, OPERATOR, ADMIN, APPROVER }
     enum Permission { VIEW, OPERATE_PROGRAMS, DISPATCH_WORKFLOW, CONTROL, REQUEST_SETTINGS,
-        APPROVE_SETTINGS, REQUEST_PROGRAM_APPROVAL, APPROVE_PROGRAM_APPROVAL }
+        APPROVE_SETTINGS, REQUEST_PROGRAM_APPROVAL, APPROVE_PROGRAM_APPROVAL,
+        IMPORT_ASSURANCE_RECEIPT }
     record Identity(String actor, Role role, String tokenSha256) {}
 
     private final List<Entry> entries;
@@ -49,7 +50,7 @@ final class LocalAccessControl {
                     Permission.REQUEST_PROGRAM_APPROVAL);
             case ADMIN -> Set.of(Permission.VIEW, Permission.OPERATE_PROGRAMS,
                     Permission.DISPATCH_WORKFLOW, Permission.CONTROL, Permission.REQUEST_SETTINGS,
-                    Permission.REQUEST_PROGRAM_APPROVAL);
+                    Permission.REQUEST_PROGRAM_APPROVAL, Permission.IMPORT_ASSURANCE_RECEIPT);
             case APPROVER -> Set.of(Permission.VIEW, Permission.APPROVE_SETTINGS,
                     Permission.APPROVE_PROGRAM_APPROVAL);
         };

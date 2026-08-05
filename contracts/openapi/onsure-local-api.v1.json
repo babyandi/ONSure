@@ -370,6 +370,40 @@
         }
       }
     },
+    "/v1/validation-scorecards/assurance-receipts": {
+      "get": {
+        "operationId": "getExternalAssuranceReceiptStatus",
+        "tags": ["Management"],
+        "summary": "Get verified external-assurance status for one exact validation run",
+        "description": "Read-only exact-run trust projection. Imported receipts never change self-validation points or final-claim authority.",
+        "parameters": [
+          {"name": "project_id", "in": "query", "required": true, "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"}},
+          {"name": "target_id", "in": "query", "required": true, "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"}},
+          {"name": "run_id", "in": "query", "required": true, "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,160}$"}}
+        ],
+        "responses": {
+          "200": {"$ref": "#/components/responses/GenericObject"},
+          "400": {"$ref": "#/components/responses/InvalidRequest"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "405": {"$ref": "#/components/responses/MethodNotAllowed"}
+        }
+      },
+      "post": {
+        "operationId": "importExternalAssuranceReceipt",
+        "tags": ["Management"],
+        "summary": "Verify and import an exact-run OTester or OAudit receipt",
+        "description": "ADMIN-only import. Signature, authority, replay and run digest bindings are verified fail closed.",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ExternalAssuranceReceiptImport"}}}},
+        "responses": {
+          "200": {"$ref": "#/components/responses/GenericObject"},
+          "400": {"$ref": "#/components/responses/InvalidRequest"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "405": {"$ref": "#/components/responses/MethodNotAllowed"}
+        }
+      }
+    },
     "/v1/gateway-settings/requests": {
       "get": {
         "operationId": "listGatewaySettingRequests",
@@ -585,6 +619,17 @@
           "execution_plan_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "base_url_reference_id": {"const": "env:ONSURE_INFERRED_E2E_BASE_URL"}
         }, "additionalProperties": false
+      },
+      "ExternalAssuranceReceiptImport": {
+        "type": "object",
+        "required": ["project_id", "target_id", "run_id", "receipt"],
+        "properties": {
+          "project_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
+          "target_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
+          "run_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,160}$"},
+          "receipt": {"type": "object", "additionalProperties": true}
+        },
+        "additionalProperties": false
       },
       "GatewaySettingRequest": {
         "type": "object",
