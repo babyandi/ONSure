@@ -160,8 +160,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "3780584d54da3df82b774bb3bdf87102d061fec5774b33e437df6f2010e3fc4f",
-      "size_bytes": 22877
+      "sha256": "a5486ed0d162a7b989b389b3f93c22ad94386ea0ae3b7a1f5a60f226bb02d923",
+      "size_bytes": 23254
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -192,8 +192,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "4c66f7af0526ec159e864e71b2a1f85041396ed51372ce4c6d776345226cac19",
-      "size_bytes": 38502
+      "sha256": "5f66f64c7a77c22a11761dc7a17d5e0313bc6ee54717ccc02e0afaa044bf40c5",
+      "size_bytes": 42541
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -208,8 +208,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "695b67446d7494c1954d7c860eaa02be2d475d6e2f7d5c90ee59489c3d6f52ec",
-      "size_bytes": 13158
+      "sha256": "deeda06067702084c850fe0e566b13a5ff22c4e5b123a21d1e492984cb4867e1",
+      "size_bytes": 13317
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -224,8 +224,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "bec2d4b9692c58756457188bfb60b303faf3d6334407ffdf1a731abf3e7cd811",
-      "size_bytes": 14325
+      "sha256": "67a1d92ae97ba0f32552f6afaeaf3303fca4768de9784fd0dd34b2a6aee18686",
+      "size_bytes": 14759
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -1189,6 +1189,54 @@
     },
     {
       "copyright_owner": "ORUDA Labs",
+      "current_path": "contracts/external-assurance-receipt.v1.schema.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/contracts/external-assurance-receipt.v1.schema.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "15ee8ebf1059168b09796575616be94762b9bbcf96b3f237f5503861095b7812",
+      "size_bytes": 4211
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "contracts/external-assurance-status.v1.schema.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/contracts/external-assurance-status.v1.schema.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "51ea1bb4b27a238868bc2d8b1a0a6152acbf60be0f6683b963e73fd4ecb4750b",
+      "size_bytes": 1613
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "contracts/external-authority-key-registry.v1.schema.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/contracts/external-authority-key-registry.v1.schema.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "cdafb7a659ca7c9a764b150edf9e1626ed44fad61e7319e549e4b34d49c3b49f",
+      "size_bytes": 1548
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
       "current_path": "contracts/failure-memory.v1.schema.json",
       "filesystem_group": "babyandi",
       "filesystem_owner": "babyandi",
@@ -1760,8 +1808,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "8e6032e3c0abef1318d52d01e50f6c90cbf3594a344c181f874cc66ecf518a99",
-      "size_bytes": 34537
+      "sha256": "f791a4b1ed62c1ff15679c6487e52eec8b3177fd0827a945c8382c84c0bca643",
+      "size_bytes": 37114
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -2224,8 +2272,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "7578160eeb7ca57c5637e26f9461f3550e7e266038b5f220cd93f233f5de5272",
-      "size_bytes": 7194
+      "sha256": "e62c42f25bbd4976ee9400344f2a269613b344aa543fd3d47426bc6a0abd8251",
+      "size_bytes": 7725
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -2416,8 +2464,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "86201a9637b3d3c2db2730e2cb2997b9c05b6656a98cfa19d6c900ee95a03c0b",
-      "size_bytes": 4384
+      "sha256": "4e20e39d89d485234641e2cf69e8a9f57f7d6ce02771be1e2d1743f2ebdbb81d",
+      "size_bytes": 6867
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -3346,6 +3394,22 @@
       },
       "sha256": "6df9690673e68be1d65e540732fa62c4d1683434b9b4e4f88d29dd5f6b4e196b",
       "size_bytes": 14062
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "docs/assurance/EXTERNAL_OTESTER_OAUDIT_RECEIPT_IMPORT.md",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/docs/assurance/EXTERNAL_OTESTER_OAUDIT_RECEIPT_IMPORT.md",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "1afea3b62cff540b0e7ab57ba65392ca2e73853a33312ae831ca22917a804d30",
+      "size_bytes": 3212
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -5106,6 +5170,70 @@
       },
       "sha256": "6c59fba8688e3d64fa5067b72b089db70cfa04ffec70e7ff4745ddab66f6e825",
       "size_bytes": 1978
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "fixtures/contracts/external-assurance-receipt.invalid.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/fixtures/contracts/external-assurance-receipt.invalid.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "23ac9e680831a9cff9c7ec9c18a4e2ae368a082c36aa7017282cb121a888a244",
+      "size_bytes": 1947
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "fixtures/contracts/external-assurance-receipt.valid.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/fixtures/contracts/external-assurance-receipt.valid.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "12d09110a28e7959de7cc288b39c37b8fbf57aecc8574c55972b54b4a3b69f1e",
+      "size_bytes": 2103
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "fixtures/contracts/external-assurance-status.valid.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/fixtures/contracts/external-assurance-status.valid.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "8f42bc21abe135235bff4247c81a46411507feca89d6f2fcd23c74ee8b33a1c1",
+      "size_bytes": 253
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "fixtures/contracts/external-authority-key-registry.valid.json",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/fixtures/contracts/external-authority-key-registry.valid.json",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "e6db98ed06a376ba949a1b2557dd1dc91f96ce8f354577fd59281becf5644a57",
+      "size_bytes": 821
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -8263,6 +8391,54 @@
     },
     {
       "copyright_owner": "ORUDA Labs",
+      "current_path": "modules/onsure-core/src/main/java/io/onsure/platform/ExternalAssuranceReceiptService.java",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/modules/onsure-core/src/main/java/io/onsure/platform/ExternalAssuranceReceiptService.java",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "fc2cc2fbafe24a639bb0b1f8a28f0f1ebbd27df861039d56e8ec4bf2ae861e51",
+      "size_bytes": 14433
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "modules/onsure-core/src/main/java/io/onsure/platform/ExternalAssuranceReceiptVerifier.java",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/modules/onsure-core/src/main/java/io/onsure/platform/ExternalAssuranceReceiptVerifier.java",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "fcecfb2705be8c6d4e13159034ca42f4003f523430650da303014e59fc088313",
+      "size_bytes": 12898
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
+      "current_path": "modules/onsure-core/src/main/java/io/onsure/platform/ExternalAuthorityKeyRegistry.java",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/modules/onsure-core/src/main/java/io/onsure/platform/ExternalAuthorityKeyRegistry.java",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "36f30704f2e6cb1a3d22a75ea9056ae21a153ce8cdc8a5a5abb615f2a10794bc",
+      "size_bytes": 5896
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
       "current_path": "modules/onsure-core/src/main/java/io/onsure/platform/FailureModeRegistry.java",
       "filesystem_group": "babyandi",
       "filesystem_owner": "babyandi",
@@ -8546,8 +8722,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "cf8c3feb0bf78a677ae30c7d87a865a337f8657d1bb14d60fa08908bae21a2e1",
-      "size_bytes": 4132
+      "sha256": "0847f23f580e31dc91625569c20c2ffbc92e7cef2c8835c6d91745192a748d28",
+      "size_bytes": 4203
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -8562,8 +8738,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "577b8878acd5bcfcff22f5175e2b118ed8793d5da0b3208ed51f05f5307cf998",
-      "size_bytes": 42962
+      "sha256": "9771fa63719c2d40d046b070dee3ef16605ff8f102862fb402ae231f7b8c90e7",
+      "size_bytes": 48435
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -8626,8 +8802,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "ba6fcec3b2da88d87de605d6baf1021d5b3e05c145973e57efcaf9aa55d1a6bd",
-      "size_bytes": 28895
+      "sha256": "8230309d2e779bd9f7776d29d74e028190d7e96f9c835ba0205300d1883c0e1f",
+      "size_bytes": 41694
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -8642,8 +8818,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "4bf3f8de01441704ffb4196396d7178151c5d2426270ea9221c46ff5a4f83e1e",
-      "size_bytes": 48808
+      "sha256": "46fa6c482093f6d21d9751c4cee5135bb82554ae0bca50cab364949aa52fe416",
+      "size_bytes": 54960
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -9410,8 +9586,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "c4f83b2374c9b651006fe929e95ed27ab626c32030f7f15b5450b2d123412a6e",
-      "size_bytes": 52181
+      "sha256": "60d186c329fc1c5f128d60fa26fe5f1f21dcce08b486d0b4436dec1765fe29d5",
+      "size_bytes": 53585
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -9938,8 +10114,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "8f2906c7657178dcc95599ca11f1bbdee1bfb82e1a195a7448592cde914fe331",
-      "size_bytes": 7918
+      "sha256": "60399e34a29105b87866c657aa72a3807fd34a2c558623488c89b58788e5ddef",
+      "size_bytes": 8196
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -9954,8 +10130,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "f890265da6607e8fc6a3075efe55290d64737c85f016e2da4cedca1ebfeae72c",
-      "size_bytes": 8231
+      "sha256": "d70792e23fe86870f8558f993b6c1a46819e447d67778772fb129066e3985264",
+      "size_bytes": 13586
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -13227,6 +13403,22 @@
     },
     {
       "copyright_owner": "ORUDA Labs",
+      "current_path": "src/test/java/io/onsure/platform/ExternalAssuranceReceiptServiceTest.java",
+      "filesystem_group": "babyandi",
+      "filesystem_owner": "babyandi",
+      "future_path_candidate": "products/onsure/src/test/java/io/onsure/platform/ExternalAssuranceReceiptServiceTest.java",
+      "git_mode": "100644",
+      "license": "LicenseRef-ORUDA-Labs-Proprietary",
+      "repository_owner": "babyandi/ONSure",
+      "sensitive_information": {
+        "reasons": [],
+        "status": "NO_PATTERN_MATCH"
+      },
+      "sha256": "f08f1a64d12cf4bfeccba738e1a59e129b53f78c12eccb0d9fa482620c8bb6c9",
+      "size_bytes": 15747
+    },
+    {
+      "copyright_owner": "ORUDA Labs",
       "current_path": "src/test/java/io/onsure/platform/FixtureEvidenceBindingTest.java",
       "filesystem_group": "babyandi",
       "filesystem_owner": "babyandi",
@@ -13734,8 +13926,8 @@
         "reasons": [],
         "status": "NO_PATTERN_MATCH"
       },
-      "sha256": "2cb832b3e42fe43236e83952b1c285aa8f4de31ea3c5040d5eeaa9f205dd77c8",
-      "size_bytes": 7753
+      "sha256": "6b0e05d96f0c9020ad0924a128c33d41f8016f539165199b4a4fe678f3824dbb",
+      "size_bytes": 9845
     },
     {
       "copyright_owner": "ORUDA Labs",
@@ -15423,14 +15615,14 @@
   },
   "source_repository": "babyandi/ONSure",
   "summary": {
-    "file_count": 961,
+    "file_count": 973,
     "license_counts": {
-      "LicenseRef-ORUDA-Labs-Proprietary": 961
+      "LicenseRef-ORUDA-Labs-Proprietary": 973
     },
     "sensitivity_counts": {
-      "NO_PATTERN_MATCH": 958,
+      "NO_PATTERN_MATCH": 970,
       "REVIEW_REQUIRED": 3
     },
-    "total_size_bytes": 9588118
+    "total_size_bytes": 9697024
   }
 }
