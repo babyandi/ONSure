@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onsure.local/contracts/external-assurance-status.v1.schema.json",
+  "title": "ONSure verification projection of externally issued assurance receipts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "assurance_run_id", "independent_otester", "independent_oaudit", "source_mutation_allowed", "final_claim_allowed"],
+  "properties": {
+    "contract": {"const": "ONSURE_EXTERNAL_ASSURANCE_STATUS_V1"},
+    "assurance_run_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "independent_otester": {"$ref": "#/$defs/status"},
+    "independent_oaudit": {"$ref": "#/$defs/status"},
+    "independent_otester_receipt_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "independent_otester_receipt_sha256": {"$ref": "#/$defs/sha256"},
+    "independent_otester_external_decision": {"$ref": "#/$defs/decision"},
+    "independent_oaudit_receipt_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "independent_oaudit_receipt_sha256": {"$ref": "#/$defs/sha256"},
+    "independent_oaudit_external_decision": {"$ref": "#/$defs/decision"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "source_mutation_allowed": {"const": false},
+    "final_claim_allowed": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "decision": {"enum": ["PASS", "FAIL", "HOLD", "BLOCKED", "NOT_RUN", "INCONCLUSIVE"]},
+    "status": {"enum": ["NOT_IMPORTED", "VERIFIED_EXTERNAL_PASS", "VERIFIED_EXTERNAL_NON_PASS"]}
+  }
+}

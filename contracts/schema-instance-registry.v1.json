@@ -1,7 +1,10 @@
 {
   "contract": "ONSURE_SCHEMA_INSTANCE_REGISTRY_V1",
-  "version": "1.23.0",
+  "version": "1.24.0",
   "pairs": [
+    {"schema": "contracts/external-assurance-receipt.v1.schema.json", "instances": ["fixtures/contracts/external-assurance-receipt.valid.json"], "invalid_instances": ["fixtures/contracts/external-assurance-receipt.invalid.json"]},
+    {"schema": "contracts/external-authority-key-registry.v1.schema.json", "instances": ["fixtures/contracts/external-authority-key-registry.valid.json"]},
+    {"schema": "contracts/external-assurance-status.v1.schema.json", "instances": ["fixtures/contracts/external-assurance-status.valid.json"]},
     {"schema": "contracts/target-provenance.v1.schema.json", "instances": ["fixtures/contracts/target-provenance.valid.json"], "invalid_instances": ["fixtures/contracts/target-provenance.invalid.json"]},
     {"schema": "contracts/business-semantic-hypotheses.v1.schema.json", "instances": ["fixtures/contracts/business-semantic-hypotheses.valid.json"], "invalid_instances": ["fixtures/contracts/business-semantic-hypotheses.invalid.json"]},
     {"schema": "contracts/inferred-e2e-run-comparison.v1.schema.json", "instances": ["fixtures/contracts/inferred-e2e-run-comparison.valid.json"], "invalid_instances": ["fixtures/contracts/inferred-e2e-run-comparison.invalid.json"]},

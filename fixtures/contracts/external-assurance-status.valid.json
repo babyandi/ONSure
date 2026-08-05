@@ -1,0 +1,8 @@
+{
+  "contract": "ONSURE_EXTERNAL_ASSURANCE_STATUS_V1",
+  "assurance_run_id": "run-20260805",
+  "independent_otester": "VERIFIED_EXTERNAL_PASS",
+  "independent_oaudit": "NOT_IMPORTED",
+  "source_mutation_allowed": false,
+  "final_claim_allowed": false
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onsure.local/contracts/external-authority-key-registry.v1.schema.json",
+  "title": "Trusted external assurance authority keys",
+  "type": "object", "additionalProperties": false,
+  "required": ["contract", "registry_id", "keys"],
+  "properties": {
+    "contract": {"const": "ONSURE_EXTERNAL_AUTHORITY_KEY_REGISTRY_V1"},
+    "registry_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "keys": {"type": "array", "minItems": 2, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["key_id", "authority", "issuer_organization_id", "principal_id", "trust_domain",
+        "public_key_base64", "valid_from", "valid_until", "revoked", "revoked_at"],
+      "properties": {
+        "key_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "authority": {"enum": ["OTESTER_AGENT", "OAUDIT_AGENT"]},
+        "issuer_organization_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "principal_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "trust_domain": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "public_key_base64": {"type": "string", "minLength": 32, "maxLength": 256},
+        "valid_from": {"type": "string", "format": "date-time"},
+        "valid_until": {"type": "string", "format": "date-time"},
+        "revoked": {"type": "boolean"},
+        "revoked_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    }}
+  }
+}

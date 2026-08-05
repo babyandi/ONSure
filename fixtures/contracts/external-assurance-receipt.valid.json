@@ -1,0 +1,30 @@
+{
+  "receiptId": "external-otester-1", "receiptType": "OTESTER", "authority": "OTESTER_AGENT",
+  "workspaceId": "workspace-1", "subjectCommitSha": "cccccccccccccccccccccccccccccccccccccccc",
+  "policyDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "permitId": "permit-1", "previousState": "TESTED", "nextState": "OTESTER_VERIFIED",
+  "decision": "PASS", "issuedAt": "2026-08-05T10:00:00Z",
+  "inputDigests": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  ],
+  "outputDigests": ["1111111111111111111111111111111111111111111111111111111111111111"],
+  "claims": {
+    "contract": "ONSURE_EXTERNAL_ASSURANCE_CLAIMS_V1", "issuerProduct": "IndependentTester",
+    "issuerOrganizationId": "external-org-1", "principalId": "tester-principal",
+    "trustDomain": "tester.example", "executionIdentity": "tester-runner-1", "assuranceRunId": "run-20260805",
+    "sourceTreeDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "universalReceiptDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evidenceManifestDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "environmentDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "toolchainDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "resultDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "expiresAt": "2026-08-06T10:00:00Z", "parentReceiptId": null, "parentReceiptDigest": null
+  },
+  "keyId": "external-otester-key", "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "selfHash": "2222222222222222222222222222222222222222222222222222222222222222"
+}

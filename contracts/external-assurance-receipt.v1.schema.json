@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onsure.local/contracts/external-assurance-receipt.v1.schema.json",
+  "title": "Externally issued OTester or OAudit receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["receiptId", "receiptType", "authority", "workspaceId", "subjectCommitSha",
+    "policyDigest", "permitId", "previousState", "nextState", "decision", "issuedAt",
+    "inputDigests", "outputDigests", "claims", "keyId", "signature", "selfHash"],
+  "properties": {
+    "receiptId": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "receiptType": {"enum": ["OTESTER", "OAUDIT"]},
+    "authority": {"enum": ["OTESTER_AGENT", "OAUDIT_AGENT"]},
+    "workspaceId": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "subjectCommitSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "policyDigest": {"$ref": "#/$defs/sha256"},
+    "permitId": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "previousState": {"enum": ["TESTED", "OTESTER_VERIFIED"]},
+    "nextState": {"enum": ["OTESTER_VERIFIED", "OAUDIT_VERIFIED"]},
+    "decision": {"enum": ["PASS", "FAIL", "HOLD", "BLOCKED", "NOT_RUN", "INCONCLUSIVE"]},
+    "issuedAt": {"type": "string", "format": "date-time"},
+    "inputDigests": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+    "outputDigests": {"type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+    "claims": {
+      "type": "object", "additionalProperties": false,
+      "required": ["contract", "issuerProduct", "issuerOrganizationId", "principalId", "trustDomain",
+        "executionIdentity", "assuranceRunId", "sourceTreeDigest", "universalReceiptDigest",
+        "evidenceManifestDigest", "environmentDigest", "toolchainDigest", "resultDigest",
+        "expiresAt", "parentReceiptId", "parentReceiptDigest"],
+      "properties": {
+        "contract": {"const": "ONSURE_EXTERNAL_ASSURANCE_CLAIMS_V1"},
+        "issuerProduct": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$", "not": {"pattern": "^[Oo][Nn][Ss][Uu][Rr][Ee]$"}},
+        "issuerOrganizationId": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "principalId": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "trustDomain": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "executionIdentity": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,256}$"},
+        "assuranceRunId": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+        "sourceTreeDigest": {"$ref": "#/$defs/sha256"},
+        "universalReceiptDigest": {"$ref": "#/$defs/sha256"},
+        "evidenceManifestDigest": {"$ref": "#/$defs/sha256"},
+        "environmentDigest": {"$ref": "#/$defs/sha256"},
+        "toolchainDigest": {"$ref": "#/$defs/sha256"},
+        "resultDigest": {"$ref": "#/$defs/sha256"},
+        "expiresAt": {"type": "string", "format": "date-time"},
+        "parentReceiptId": {"type": ["string", "null"], "minLength": 1, "maxLength": 128},
+        "parentReceiptDigest": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+      }
+    },
+    "keyId": {"type": "string", "minLength": 1, "maxLength": 128},
+    "signature": {"type": "string", "minLength": 32, "maxLength": 256},
+    "selfHash": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {"if": {"properties": {"receiptType": {"const": "OTESTER"}}}, "then": {"properties": {
+      "authority": {"const": "OTESTER_AGENT"}, "previousState": {"const": "TESTED"},
+      "nextState": {"const": "OTESTER_VERIFIED"}, "claims": {"properties": {
+        "parentReceiptId": {"type": "null"}, "parentReceiptDigest": {"type": "null"}}}}}},
+    {"if": {"properties": {"receiptType": {"const": "OAUDIT"}}}, "then": {"properties": {
+      "authority": {"const": "OAUDIT_AGENT"}, "previousState": {"const": "OTESTER_VERIFIED"},
+      "nextState": {"const": "OAUDIT_VERIFIED"}, "inputDigests": {"minItems": 7},
+      "claims": {"properties": {"parentReceiptId": {"type": "string"}, "parentReceiptDigest": {"$ref": "#/$defs/sha256"}}}}}}
+  ],
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

@@ -1,0 +1,7 @@
+{
+  "contract": "ONSURE_EXTERNAL_AUTHORITY_KEY_REGISTRY_V1", "registry_id": "registry-1",
+  "keys": [
+    {"key_id": "otester-key", "authority": "OTESTER_AGENT", "issuer_organization_id": "org-1", "principal_id": "tester-1", "trust_domain": "tester.example", "public_key_base64": "MCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==", "valid_from": "2026-01-01T00:00:00Z", "valid_until": "2027-01-01T00:00:00Z", "revoked": false, "revoked_at": null},
+    {"key_id": "oaudit-key", "authority": "OAUDIT_AGENT", "issuer_organization_id": "org-1", "principal_id": "auditor-1", "trust_domain": "audit.example", "public_key_base64": "MCowBQYDK2VwAyEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=", "valid_from": "2026-01-01T00:00:00Z", "valid_until": "2027-01-01T00:00:00Z", "revoked": false, "revoked_at": null}
+  ]
+}
