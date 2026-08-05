@@ -9,7 +9,10 @@
     "phase_outcomes", "verification_group_outcomes", "not_run_reasons", "source_digest",
     "snapshot_digest", "source_mutation_detected", "environment_sha256", "result_sha256",
     "finalization_sha256", "verified_pass_step_count", "steps", "production_authority",
-    "final_claim_allowed", "receipt_sha256"
+    "final_claim_allowed", "receipt_sha256", "repository_commit_sha",
+    "repository_identity_sha256", "snapshot_manifest_sha256", "target_classification",
+    "target_provenance_binding_state", "target_provenance_sha256", "scorecard_sha256",
+    "score_summary"
   ],
   "properties": {
     "contract": {"const": "ONSURE_UNIVERSAL_VALIDATION_OBSERVATION_V1"},
@@ -23,6 +26,16 @@
     "not_run_reasons": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
     "source_digest": {"$ref": "#/$defs/sha256"},
     "snapshot_digest": {"$ref": "#/$defs/sha256"},
+    "repository_commit_sha": {"$ref": "#/$defs/commit"},
+    "repository_identity_sha256": {"$ref": "#/$defs/sha256"},
+    "snapshot_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "target_classification": {
+      "enum": ["REAL_REPOSITORY", "FIXTURE", "SYNTHETIC_SNAPSHOT", "UNKNOWN"]
+    },
+    "target_provenance_binding_state": {
+      "enum": ["VERIFIED_BEFORE_AND_AFTER", "NOT_VERIFIED", "INVALID"]
+    },
+    "target_provenance_sha256": {"$ref": "#/$defs/sha256"},
     "source_mutation_detected": {"const": false},
     "environment_sha256": {"$ref": "#/$defs/sha256"},
     "result_sha256": {"$ref": "#/$defs/sha256"},
@@ -55,12 +68,50 @@
     },
     "production_authority": {"const": false},
     "final_claim_allowed": {"const": false},
+    "scorecard_sha256": {"$ref": "#/$defs/sha256"},
+    "score_summary": {"$ref": "#/$defs/scoreSummary"},
     "receipt_sha256": {"$ref": "#/$defs/sha256"}
   },
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "outcome": {"enum": ["PASS_NONFINAL", "FAIL", "BLOCKED", "NOT_RUN", "INCONCLUSIVE"]},
+    "scoreSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "score_type", "max_points", "earned_points", "required_step_count",
+        "passed_required_step_count", "failed_required_step_count",
+        "blocked_required_step_count", "not_run_required_step_count",
+        "inconclusive_required_step_count", "trust_gate"
+      ],
+      "properties": {
+        "score_type": {"const": "SELF_VALIDATION_EVIDENCE_COVERAGE_NONFINAL"},
+        "max_points": {"type": "number", "minimum": 0, "maximum": 100},
+        "earned_points": {"type": "number", "minimum": 0, "maximum": 100},
+        "required_step_count": {"type": "integer", "minimum": 0},
+        "passed_required_step_count": {"type": "integer", "minimum": 0},
+        "failed_required_step_count": {"type": "integer", "minimum": 0},
+        "blocked_required_step_count": {"type": "integer", "minimum": 0},
+        "not_run_required_step_count": {"type": "integer", "minimum": 0},
+        "inconclusive_required_step_count": {"type": "integer", "minimum": 0},
+        "trust_gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "self_validation", "independent_otester", "independent_oaudit",
+            "source_mutation_allowed", "final_claim_allowed"
+          ],
+          "properties": {
+            "self_validation": {"$ref": "#/$defs/outcome"},
+            "independent_otester": {"const": "NOT_RUN"},
+            "independent_oaudit": {"const": "NOT_RUN"},
+            "source_mutation_allowed": {"const": false},
+            "final_claim_allowed": {"const": false}
+          }
+        }
+      }
+    },
     "phaseOutcomes": {
       "type": "object",
       "additionalProperties": false,
