@@ -49,6 +49,39 @@ class ReviewedExecutionProfileTest {
     }
 
     @Test
+    void acceptsDetectorDependencyHardeningWithoutWeakeningReviewedBinding() throws Exception {
+        Path source = Files.createDirectory(temp.resolve("dependency-hardened-source"));
+        Files.writeString(source.resolve("runner.py"), "print('pass')\n");
+        Path profileFile = writeProfile(source, List.of(
+                step("reviewed.negative", "COMPONENT_AND_NEGATIVE", "NEGATIVE_TEST",
+                        List.of("python3", "runner.py"), List.of("validator.meta-check")),
+                step("reviewed.request", "END_TO_END_LINEAGE", "E2E_REQUEST_FLOW",
+                        List.of("python3", "runner.py"), List.of("reviewed.negative")),
+                step("reviewed.lineage", "END_TO_END_LINEAGE", "WORKFLOW_LINEAGE",
+                        List.of("python3", "runner.py"), List.of("reviewed.request"))));
+
+        ReviewedExecutionProfile.Loaded loaded = ReviewedExecutionProfile.load(profileFile, source);
+        var profile = new StandardValidationProfileDetector(List.of(loaded.pack()))
+                .detect("dependency-hardened", source);
+        var effectiveRequest = profile.steps().stream()
+                .filter(value -> value.stepId().equals("reviewed.request"))
+                .findFirst().orElseThrow();
+        assertTrue(effectiveRequest.dependsOn().contains("functional.retry-paths"));
+        assertTrue(effectiveRequest.dependsOn().contains("functional.blocking-paths"));
+
+        var result = new UniversalValidationRunner((step, root) ->
+                new UniversalValidationRunner.StepExecution(
+                        UniversalValidationProfile.Outcome.PASS_NONFINAL, 0,
+                        "reviewed pass", false, "TEST_EXECUTOR"))
+                .run(profile, temp.resolve("dependency-hardened-run"), null, loaded);
+
+        assertEquals(ReviewedExecutionProfile.CONTRACT,
+                mapper.readTree(result.receiptFile().toFile())
+                        .at("/external_execution_profile/contract").asText());
+        assertEquals(UniversalValidationProfile.Outcome.NOT_RUN, result.overallOutcome());
+    }
+
+    @Test
     void rejectsTargetDigestDriftAndUnsafeInterpreterEvaluation() throws Exception {
         Path source = Files.createDirectory(temp.resolve("unsafe-source"));
         Files.writeString(source.resolve("runner.py"), "print('safe')\n");

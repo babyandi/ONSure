@@ -353,7 +353,7 @@ public final class UniversalValidationRunner {
                         step, "environment.preflight", nodeIntegrityRequired))
                 .toList();
         if (!profile.sourceRoot().equals(executionProfile.sourceRoot())
-                || !profile.steps().containsAll(boundSteps)) {
+                || !containsSafelyAugmentedReviewedSteps(profile.steps(), boundSteps)) {
             throw new IllegalArgumentException("EXECUTION_PROFILE_BINDING_MISMATCH");
         }
         if (!Hashing.file(executionProfile.sourceFile()).equals(executionProfile.sourceFileSha256())) {
@@ -363,6 +363,32 @@ public final class UniversalValidationRunner {
                 .equals(executionProfile.sourceSha256())) {
             throw new IllegalStateException("EXECUTION_PROFILE_TARGET_SOURCE_CHANGED");
         }
+    }
+
+    /**
+     * Verifies the submitted reviewed contribution against the detector's effective plan.
+     * The detector may add mandatory dependency gates after packs contribute their steps;
+     * those dependencies are execution-plan hardening, not a mutation of the reviewed
+     * command, kind, phase, timeout, working directory, or required state.
+     */
+    private static boolean containsSafelyAugmentedReviewedSteps(
+            List<Step> effectiveSteps, List<Step> reviewedSteps) {
+        Map<String, Step> effectiveById = effectiveSteps.stream()
+                .collect(java.util.stream.Collectors.toMap(Step::stepId, step -> step));
+        for (Step reviewed : reviewedSteps) {
+            Step effective = effectiveById.get(reviewed.stepId());
+            if (effective == null
+                    || effective.phase() != reviewed.phase()
+                    || effective.kind() != reviewed.kind()
+                    || effective.required() != reviewed.required()
+                    || !effective.command().equals(reviewed.command())
+                    || !effective.workingDirectory().equals(reviewed.workingDirectory())
+                    || !effective.timeout().equals(reviewed.timeout())
+                    || !effective.dependsOn().containsAll(reviewed.dependsOn())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private StepExecution executeInternal(Profile profile, Step step, Path snapshotRoot,
