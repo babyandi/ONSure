@@ -13,6 +13,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * FR-COM-002 (Tenant 격리): exercises TenantRbacService.execute() -- the real, production-wired
+ * tenant-isolation enforcement gate used by LocalWorkflowDispatcher, SemanticAssuranceV2DispatcherBridge,
+ * and LocalAuthenticatedApiServer -- through the actual dispatcher path, asserting genuine cross-tenant
+ * read/write denial, role denial, actor/tenant-context substitution rejection, real ledger-file side
+ * effects, and tenant-registry symlink-redirection rejection.
+ */
 class TenantRbacServiceTest {
     @TempDir Path temp;
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
