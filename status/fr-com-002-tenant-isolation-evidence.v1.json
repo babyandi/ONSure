@@ -1,0 +1,29 @@
+{
+  "contract": "ONSURE_REQUIREMENT_EVIDENCE_V1",
+  "requirement_ref": "FR-COM-002",
+  "requirement_summary": "02_FUNCTIONAL_REQUIREMENTS_AND_PROGRAMS.md FR-COM-002: '고객 데이터는 Tenant별 논리·물리 격리 정책을 적용한다.' (Customer data applies a per-Tenant logical/physical isolation policy). design_refs: 04_ARCHITECTURE_DATA_API_OLICENSE.md ('Organization 간 데이터는 Switcher 전환 없이는 상호 조회 불가능하다(FR-COM-002 Tenant 격리 유지)'), 116_FR_COM_TRACE_AND_GLOBAL_REQUIREMENT_REMEDIATION.md, 161_LEARNING_VALIDATION_P1_CONTRADICTION_POLICY_BINDINGS.md.",
+  "subject": "TenantRbacService.execute() (src/main/java/kr/co/oruda/onsure/platform/TenantRbacService.java) as constructed and called by LocalWorkflowDispatcher (production dispatch path), SemanticAssuranceV2DispatcherBridge, and LocalAuthenticatedApiServer. This closure is a test-citation fix, not a new implementation: the enforcement mechanism and its tests already existed and have been the live gate throughout this session (its SecurityException:TENANT_RESOURCE_BINDING_MISSING / CROSS_TENANT_RESOURCE_*_DENIED family fired repeatedly against every one of this session's ~24 new operations during development). The scanner's REQUIREMENT_WITHOUT_TEST dimension persisted only because TenantRbacServiceTest.java never contained the literal string 'FR-COM-002' -- fixed with a one-line class Javadoc citation, no new test required.",
+  "observed_source": [
+    "src/main/java/kr/co/oruda/onsure/platform/TenantRbacService.java",
+    "src/main/java/kr/co/oruda/onsure/platform/LocalWorkflowDispatcher.java",
+    "src/main/java/kr/co/oruda/onsure/platform/SemanticAssuranceV2DispatcherBridge.java",
+    "src/main/java/kr/co/oruda/onsure/platform/LocalAuthenticatedApiServer.java"
+  ],
+  "observed_test_methods": [
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#rolesAndDurableOwnershipDenyCrossTenantReadsAndWrites",
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#callerCannotSubstituteAuthenticatedActorTenantRegionOrRoles",
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#failedWorkflowDoesNotLeaveAResourceClaimBehind",
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#validationResultBindsItsRunArtifactsToTheExecutingTenant",
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#dispatcherCannotBypassTheCommonAuthorizationBoundary",
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#dispatcherPersistsOnlyTheServerAuthenticatedTenantAndActor",
+    "kr.co.oruda.onsure.platform.TenantRbacServiceTest#tenantRegistryCannotBeRedirectedThroughAWorkspaceSymlink"
+  ],
+  "closure_strength_tier": "LIVE_INTEGRATION_EVIDENCED",
+  "closure_strength_rationale": "Unlike this session's other 26 closures (which compute a decision from a caller-supplied JSON representation with no persistent, independently-populated system state), this mechanism (a) maintains real persistent state (per-tenant resource-ownership registry under .onsure/, a hash-chained event ledger), (b) is reached through the actual production dispatch entry points used by every real operation in the system (LocalWorkflowDispatcher.dispatch, SemanticAssuranceV2DispatcherBridge, LocalAuthenticatedApiServer), not a standalone checker operation invoked only by tests, and (c) its tests assert genuine side effects and denials produced by that live path: a second tenant's dispatcher call is rejected with SecurityException before the workflow body ever runs (dispatcherCannotBypassTheCommonAuthorizationBoundary), a real ledger file on disk is asserted to contain only the server-authenticated actor and never a caller-supplied one (dispatcherPersistsOnlyTheServerAuthenticatedTenantAndActor), and a symlink attack against the tenant registry's own storage root is rejected (tenantRegistryCannotBeRedirectedThroughAWorkspaceSymlink). This is not a trace-edge promoted to completion by fiat -- it is the one enforcement path in this codebase that already met the LIVE_INTEGRATION_EVIDENCED bar before this session started; the only gap was a missing literal-string test citation for the scanner.",
+  "coverage_notes": "rolesAndDurableOwnershipDenyCrossTenantReadsAndWrites and dispatcherCannotBypassTheCommonAuthorizationBoundary directly prove '고객 데이터는 Tenant별... 격리' for both reads and writes, at both the service layer and the dispatcher layer. callerCannotSubstituteAuthenticatedActorTenantRegionOrRoles proves the isolation boundary is anchored to the server-authenticated identity, not any caller-declared tenant_context field, closing the requirement against the most direct bypass (a request simply claiming a different tenant_id). validationResultBindsItsRunArtifactsToTheExecutingTenant extends the same isolation guarantee to derived run artifacts, not just directly-registered resources.",
+  "open_gap": "Physical isolation (the requirement's 'physical' half of '논리·물리 격리') is not evidenced here -- this mechanism enforces logical isolation (per-tenant ownership checks within a shared process/filesystem); no separate physical infrastructure boundary (e.g. per-tenant storage volume, network segment, or compute isolation) is asserted or tested. Region/data-residency scoping (data_region field on AuthenticatedWorkflowIdentity) is read and forwarded but its own downstream enforcement is not exercised by these tests. This evidence closes the REQUIREMENT_WITHOUT_TEST orphan dimension for the logical-isolation behavior that TenantRbacService actually implements; it does not certify that 'physical' isolation exists anywhere in the deployed system.",
+  "observed_at": "2026-08-17T00:00:00Z",
+  "decision": "PASS_NONFINAL",
+  "self_validation_nonfinal": true,
+  "final_claim_allowed": false
+}
