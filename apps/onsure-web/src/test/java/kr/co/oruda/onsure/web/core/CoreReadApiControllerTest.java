@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
         "spring.security.user.name=test-reviewer",
         "spring.security.user.password=test-secret"
     })
-@Import({WebSecurityConfiguration.class, CoreReadProjectionService.class})
+@Import({WebSecurityConfiguration.class, CoreReadProjectionService.class, SessionReadProjectionService.class})
 class CoreReadApiControllerTest {
 
     @Autowired
@@ -28,6 +28,21 @@ class CoreReadApiControllerTest {
     void coreReadApiRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/web/v1/projects"))
             .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void sessionsRequireAuthentication() throws Exception {
+        mockMvc.perform(get("/api/web/v1/sessions"))
+            .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void sessionsFailClosedWhenAuthorityIsNotConfigured() throws Exception {
+        mockMvc.perform(get("/api/web/v1/sessions").with(user("reviewer")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.availability").value("NOT_AVAILABLE"))
+            .andExpect(jsonPath("$.reason").value("SESSION_AUTHORITY_NOT_CONFIGURED"))
+            .andExpect(jsonPath("$.value").doesNotExist());
     }
 
     @Test

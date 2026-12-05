@@ -10,9 +10,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/web/v1")
 public class CoreReadApiController {
     private final CoreReadProjectionService service;
+    private final SessionReadProjectionService sessions;
 
-    public CoreReadApiController(CoreReadProjectionService service) {
+    public CoreReadApiController(CoreReadProjectionService service, SessionReadProjectionService sessions) {
         this.service = service;
+        this.sessions = sessions;
+    }
+
+    @GetMapping("/sessions")
+    Object sessions() {
+        return sessions.sessions();
     }
 
     @GetMapping("/projects")
