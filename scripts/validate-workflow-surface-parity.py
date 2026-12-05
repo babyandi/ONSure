@@ -9,10 +9,12 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 AUTHORITY = "contracts/workflow-operation-registry.v1.json"
 DISPATCHER = "src/main/java/kr/co/oruda/onsure/platform/LocalWorkflowDispatcher.java"
+DD_RUNTIME = "src/main/java/kr/co/oruda/onsure/platform/DdAssuranceOperationRuntime.java"
 CLI = "src/main/java/kr/co/oruda/onsure/platform/ONSureCli.java"
 API = "src/main/java/kr/co/oruda/onsure/platform/LocalAuthenticatedApiServer.java"
 VSCODE = "vscode-extension/extension.js"
 CASE_PATTERN = re.compile(r'case\s+"([a-z][a-z0-9.-]+)"\s*->')
+DD_ENTRY_PATTERN = re.compile(r'Map\.entry\("([a-z][a-z0-9.-]+)",\s*"DD-[0-9]+"\)')
 
 
 def load_authority(root: pathlib.Path = ROOT) -> dict:
@@ -40,7 +42,7 @@ def validate_texts(
         dispatcher: str, cli: str, api: str, vscode: str,
         expected: set[str]) -> list[str]:
     errors: list[str] = []
-    operation_list = CASE_PATTERN.findall(dispatcher)
+    operation_list = CASE_PATTERN.findall(dispatcher) + DD_ENTRY_PATTERN.findall(dispatcher)
     operations = set(operation_list)
     if len(operation_list) != len(operations):
         errors.append("WORKFLOW_DISPATCHER_DUPLICATE_OPERATION")
@@ -72,7 +74,7 @@ def validate_texts(
 
 
 def validate(root: pathlib.Path = ROOT) -> list[str]:
-    required = [AUTHORITY, DISPATCHER, CLI, API, VSCODE]
+    required = [AUTHORITY, DISPATCHER, DD_RUNTIME, CLI, API, VSCODE]
     errors = [f"WORKFLOW_SURFACE_FILE_MISSING:{item}" for item in required
               if not (root / item).is_file()]
     if errors:
@@ -81,7 +83,14 @@ def validate(root: pathlib.Path = ROOT) -> list[str]:
         expected = expected_operations(root)
     except ValueError as failure:
         return [str(failure)]
-    return validate_texts(*(read(root, item) for item in (DISPATCHER, CLI, API, VSCODE)), expected)
+    dispatcher = read(root, DISPATCHER) + "\n" + read(root, DD_RUNTIME)
+    return validate_texts(
+        dispatcher,
+        read(root, CLI),
+        read(root, API),
+        read(root, VSCODE),
+        expected,
+    )
 
 
 def self_test(root: pathlib.Path = ROOT) -> list[str]:

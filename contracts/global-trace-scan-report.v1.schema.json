@@ -5,13 +5,14 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "contract", "universe_digest", "scanned_requirement_count", "rows",
+    "contract", "universe_directory", "universe_digest", "scanned_requirement_count", "rows",
     "orphans", "unresolved_semantic_conflicts", "missing_negative_fixture_requirement_ids",
     "trace_completeness_ratio", "lock_eligible", "scanned_at", "self_validation_nonfinal",
     "final_claim_allowed", "methodology_note"
   ],
   "properties": {
     "contract": {"const": "ONSURE_GLOBAL_TRACE_SCAN_REPORT_V1"},
+    "universe_directory": {"type": "string", "minLength": 1},
     "universe_digest": {"$ref": "#/$defs/sha256"},
     "scanned_requirement_count": {"type": "integer", "minimum": 0},
     "rows": {

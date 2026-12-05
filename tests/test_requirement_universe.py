@@ -122,7 +122,8 @@ class RequirementUniverseBatch0Test(unittest.TestCase):
             not_yet_scanned,
             {path for path, cls in eligible_rows.items() if cls == "FINAL_TARGET"},
         )
-        self.assertGreater(self.authority_manifest["review_summary"]["unreviewed_count"], 0)
+        self.assertGreater(self.authority_manifest["review_summary"]["total_unreviewed_count"], 0)
+        self.assertEqual(self.authority_manifest["review_summary"]["eligible_unreviewed_count"], 0)
         unreviewed_paths = {
             r["artifact_path"] for r in self.authority_manifest["rows"] if r["review_state"] == "UNREVIEWED"
         }

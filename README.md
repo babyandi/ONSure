@@ -1,6 +1,10 @@
-# ONSURE
+# Tego
 
-ONSURE는 등록된 AI 프로그램과 일반 소프트웨어를 학습·검증하고, 검증된 Finding에 한정해 승인형 개선과 Git 전달을 수행하도록 설계된 독립형 제품입니다.
+Tego는 등록된 AI 프로그램과 일반 소프트웨어를 학습·검증하고, 검증된 Finding에 한정해 승인형 개선과 Git 전달을 수행하도록 설계된 독립형 Assurance 제품입니다.
+
+Tego는 ONSure의 후속 브랜드입니다. 기존 `onsure` 명령, `ONSURE_*` 환경 변수, `kr.co.oruda.onsure` Java 패키지와 증적 Contract ID는 이전 설치 및 검증 체인과의 호환성을 위해 유지합니다. 새 화면과 배포 자료에서는 Tego를 제품명으로 사용합니다.
+
+저장소 이전과 재출시 절차는 [`docs/64_TEGO_RELAUNCH_AND_REPOSITORY_MIGRATION.md`](docs/64_TEGO_RELAUNCH_AND_REPOSITORY_MIGRATION.md)를 따릅니다.
 
 ## 제품 원칙
 
@@ -15,7 +19,7 @@ ONSURE는 등록된 AI 프로그램과 일반 소프트웨어를 학습·검증�
 
 ## 검증 실행 정책
 
-ONSURE 저장소는 **GitHub Actions를 사용하지 않습니다.**
+Tego 저장소는 **GitHub Actions를 사용하지 않습니다.**
 
 - `.github/workflows/*.yml`과 `.yaml`은 금지합니다.
 - 검증은 저장소 내부 로컬 실행기로만 수행합니다.
@@ -78,8 +82,8 @@ ONSURE 저장소는 **GitHub Actions를 사용하지 않습니다.**
 - `status/mvp-acceptance-coverage.v1.json` — 10단계 사용자 여정과 2회 연속 성공 조건
 - `scripts/validate-mvp-acceptance-coverage.py`
 - `scripts/validate-mvp-status-consistency.py`
-- `contracts/workflow-operation-registry.v1.json` — 51개 Workflow Operation 단일 권위
-- `scripts/validate-workflow-surface-parity.py` — 51개 Workflow·3개 제품 표면
+- `contracts/workflow-operation-registry.v1.json` — 93개 Workflow Operation 단일 권위
+- `scripts/validate-workflow-surface-parity.py` — 93개 Workflow·3개 제품 표면
 - `scripts/validate-critical-callpaths.py`
 - `contracts/validation-case-registry.v1.json` — 성공·실패·공격 사례 단일 권위 목록
 - `scripts/validate-validation-case-registry.py`

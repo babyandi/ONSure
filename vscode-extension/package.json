@@ -1,7 +1,7 @@
 {
   "name": "onsure",
-  "displayName": "ONSure",
-  "description": "Evidence-bound program learning, review, validation and approved improvement workflow.",
+  "displayName": "Tego",
+  "description": "Tego evidence-bound program learning, review, validation and approved improvement workflow.",
   "version": "0.2.0",
   "publisher": "babyandi",
   "license": "UNLICENSED",
@@ -38,22 +38,22 @@
   ],
   "contributes": {
     "commands": [
-      {"command": "onsure.configure", "title": "ONSure: Configure Local API"},
-      {"command": "onsure.selectMode", "title": "ONSure: Select Work Mode"},
-      {"command": "onsure.refresh", "title": "ONSure: Refresh Status"},
-      {"command": "onsure.learnProgram", "title": "ONSure: Learn Program"},
-      {"command": "onsure.runValidation", "title": "ONSure: Run Validation"},
-      {"command": "onsure.runWorkflowRequest", "title": "ONSure: Run Signed Workflow Request"},
-      {"command": "onsure.approvePlan", "title": "ONSure: Review and Consume Plan Approval"},
-      {"command": "onsure.applyApprovedPatch", "title": "ONSure: Review and Apply Approved Hunks"},
-      {"command": "onsure.installDeploymentPackage", "title": "ONSure: Install Deployment Package"},
-      {"command": "onsure.rollbackDeployment", "title": "ONSure: Roll Back Deployment"},
-      {"command": "onsure.openLastArtifact", "title": "ONSure: Open Last Artifact"},
-      {"command": "onsure.clearToken", "title": "ONSure: Clear Local API Token"}
+      {"command": "onsure.configure", "title": "Tego: Configure Local API"},
+      {"command": "onsure.selectMode", "title": "Tego: Select Work Mode"},
+      {"command": "onsure.refresh", "title": "Tego: Refresh Status"},
+      {"command": "onsure.learnProgram", "title": "Tego: Learn Program"},
+      {"command": "onsure.runValidation", "title": "Tego: Run Validation"},
+      {"command": "onsure.runWorkflowRequest", "title": "Tego: Run Signed Workflow Request"},
+      {"command": "onsure.approvePlan", "title": "Tego: Review and Consume Plan Approval"},
+      {"command": "onsure.applyApprovedPatch", "title": "Tego: Review and Apply Approved Hunks"},
+      {"command": "onsure.installDeploymentPackage", "title": "Tego: Install Deployment Package"},
+      {"command": "onsure.rollbackDeployment", "title": "Tego: Roll Back Deployment"},
+      {"command": "onsure.openLastArtifact", "title": "Tego: Open Last Artifact"},
+      {"command": "onsure.clearToken", "title": "Tego: Clear Local API Token"}
     ],
     "viewsContainers": {
       "activitybar": [
-        {"id": "onsure", "title": "ONSure", "icon": "media/onsure.svg"}
+        {"id": "onsure", "title": "Tego", "icon": "media/onsure.svg"}
       ]
     },
     "views": {
@@ -91,12 +91,12 @@
       ]
     },
     "configuration": {
-      "title": "ONSure",
+      "title": "Tego",
       "properties": {
         "onsure.localApiUrl": {
           "type": "string",
           "default": "http://127.0.0.1:47311",
-          "description": "Loopback-only ONSure Local API URL."
+          "description": "Loopback-only Tego Local API URL (ONSure-compatible endpoint)."
         },
         "onsure.defaultTargetType": {
           "type": "string",
@@ -111,7 +111,7 @@
           "type": "string",
           "enum": ["ASK", "PLAN", "ACT", "VERIFY", "IMPROVE", "AUTOPILOT", "AUDIT", "OFFLINE"],
           "default": "ASK",
-          "description": "Fail-closed ONSure work mode. Merge, GO and FinalLock remain prohibited."
+          "description": "Fail-closed Tego work mode. Merge, GO and FinalLock remain prohibited."
         }
       }
     }

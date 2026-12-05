@@ -1292,8 +1292,8 @@
     "orphan_count_progress": "SUPERSEDED -- see session_2026_08_16_consolidated_summary below for the current, verified count (365 of 392 as of the last commit in that summary). This field is kept as a historical record of the state before the 2026-08-16 session's 13 closures, not updated further.",
     "next_targets": "SUPERSEDED -- see session_2026_08_16_consolidated_summary.actionable_remaining_worklist below for the current, verified next-target list.",
     "session_2026_08_16_consolidated_summary": {
-      "state": "ACTIONABLE_WORKLIST_FULLY_CLOSED",
-      "note": "FINAL checkpoint for this multi-day session's P1 trace-orphan closure pass: all 27 closures complete, including all 6 of the originally-identified 'actionable remaining worklist' items (11 FR-COM, 8 FR-LEARN/FR-META, and all 6 NFR: PRIV/OBS/SEC/PORT/AVAIL/PERF). 18 commits total: e429bce0..[latest] on claude/onsure-development, plus PR #46 merged to main on 2026-08-17. Each individual closure has its own detailed dated entry above/below (fr_learn_061_062_093_..., fr_com_004_005_..., fr_meta_044_..., fr_com_009_..., fr_com_007_..., fr_com_001_..., fr_meta_001_..., fr_com_011_..., fr_com_010_..., fr_learn_001_..., nfr_priv_..., nfr_obs_..., nfr_sec_..., nfr_port_..., nfr_avail_..., nfr_perf_...) with schema/implementation/test/evidence pointers -- this entry exists only to give one clean, re-verified summary rather than requiring a reader to reconstruct progress from scattered per-closure entries. Updated in place (not appended as yet another dated key) each time a new closure landed, per the user's own 2026-08-16 request to consolidate before continuing further, then per the user's 2026-08-17 direction to close all remaining NFR items without stopping.",
+      "state": "QUEUE_A_QUEUE_B_TRIAGE_IN_PROGRESS",
+      "note": "SUPERSEDED as a 'final checkpoint' by the user's 2026-08-17 correction: the prior claim of 'ACTIONABLE_WORKLIST_FULLY_CLOSED' / 'EMPTY... 0 items remain' was wrong on two counts. (1) Arithmetic: the prior '139 design-missing + 211 candidate-extracted = 350' did not equal the true 351-orphan total; re-verified via direct analysis of global-trace-scan-report.json to be 140 design-missing + 210 candidate-extracted + 1 (FR-COM-002, orphan_dimensions=[REQUIREMENT_WITHOUT_TEST] only -- outside both buckets since it never had REQUIREMENT_WITHOUT_DESIGN). FR-COM-002 has since been closed (see fr_com_002_tenant_isolation_closed_2026_08_17); orphan_p1 is now 350 = 140 + 210 exactly. (2) Closure-strength conflation: 26 of the 27 closures listed below are CHECKER_IMPLEMENTED tier (a real computation over a caller-supplied JSON representation, not a live-system integration) per the newly-introduced closure_strength_taxonomy_2026_08_17 -- marking them 'FULLY_CLOSED' was accurate only for the scanner's orphan_dimensions (trace-edge closure), not for genuine Requirement completion in the live product. Each of the 25 closure entries above now carries a closure_strength_reaudit_2026_08_17 field with a per-requirement tier and rationale; FR-COM-010 and FR-COM-011 (user-named priority) are both CHECKER_IMPLEMENTED with no real notification/aggregation infrastructure behind them. The 140 design-missing (Queue A) and 210 candidate-extracted (Queue B) orphans are NOT a closed worklist -- they are the next actionable work, per the user's explicit instruction not to declare a natural stop point while workable items remain.",
       "requirements_closed_this_session": [
         "FR-LEARN-061, FR-LEARN-062, FR-LEARN-093 (Reviewer Pool Independence)",
         "FR-LEARN-011 (Oracle Qualification -- test citation fix only, implementation predates this session)",
@@ -1320,7 +1320,7 @@
         "NFR-AVAIL (Availability and Tenant Isolation -- fifth NFR item closed; 43-minute downtime ceiling, 429 rate-limit enforcement, Noisy Neighbor isolation, all as independent real checks)",
         "NFR-PERF (Performance Target Compliance -- sixth and FINAL NFR item closed; closes the entire actionable_remaining_worklist)"
       ],
-      "orphan_count_verified": "orphan_p1: 378 -> 351 (27 requirement_ids fully closed to orphan_dimensions=[], re-verified by a fresh generate-requirement-universe.py + scan-global-trace-closure.py rerun against the clean working tree, not carried forward from an earlier intermediate reading). scanned_requirement_count is 392 (grew from 379 between sessions due to candidate-extraction drift in the requirement-universe generator, unrelated to and not caused by any of this session's own closures).",
+      "orphan_count_verified": "orphan_p1: 378 -> 351 (27 requirement_ids closed this session pass) -> 350 (FR-COM-002 closed on 2026-08-17 re-audit, the 28th closure and the exact 'missing 1' the user asked to find). scanned_requirement_count: 392.",
       "full_suite_reverified": "mvn -o test: BUILD SUCCESS (exit 0). python3 -m unittest discover -s tests: 195/195 green (freshly re-run at this final checkpoint, not carried forward). python3 scripts/validate-structured-contracts.py: 147 schemas, PASS. validate-repository-contracts.py: PASS.",
       "pr_status": "PR #46 (claude/onsure-development -> main, 508+ files, +39,981/-276 lines) MERGED on 2026-08-17T02:48:44Z (merge commit 7c9c68b9). Sequence: moved out of Draft to ready-for-review at the user's request; a direct merge attempt was correctly blocked by main's real branch protection (required_approving_review_count=1, enforce_admins=true -- not present earlier in this same session; someone closed that gap in between); an approval from a second GitHub account (babyandi74) did not initially count because that account only had 'read' permission (GitHub only counts approvals from collaborators with write+ access toward required review counts); the user granted babyandi74 write access via a repository invitation (accepted), after which the same approval counted and the PR became mergeable; merged via `gh pr merge --merge` (merge commit, no squash, full history preserved). Neither the branch-protection requirement nor the admin-only enforcement was ever bypassed with --admin at any point. Local main worktree (/workspace/ONSure) was fast-forwarded to the merge commit and claude/onsure-development confirmed at 0 commits ahead/behind main immediately after. 11 further commits (FR-COM-001, FR-META-001, FR-COM-011, FR-COM-010, FR-LEARN-001, NFR-PRIV, NFR-OBS, NFR-SEC, NFR-PORT, NFR-AVAIL, NFR-PERF) have landed on claude/onsure-development since that merge and are not yet in any open PR -- no new PR opened yet, deliberately, pending the user's own request. All 11 pushed individually to origin/claude/onsure-development; a second PR would be needed to bring them to main.",
       "remaining_orphan_breakdown_351_total": {
@@ -1331,8 +1331,20 @@
         "mixed_design+test": "1"
       },
       "actionable_remaining_worklist": {
-        "note": "EMPTY. The clean, explicit-ID, design-already-present, test+evidence-missing bucket that every one of this session's 27 closures came from is now fully drained -- 0 items remain in it. All further progress on the 351 remaining P1 orphans requires either (a) new normative design-doc content for the 139 REQUIREMENT_WITHOUT_DESIGN-affected items (a documentation-authority decision, not an implementation task this session can make unilaterally), or (b) individually triaging the 211 messy candidate-extracted REQ::doc::heading:: rows, which was explicitly deprioritized earlier this session as low-confidence/high-effort per requirement. This is a genuine, disclosed stopping point for the 'quick real-computation gate' pattern this session established -- not a claim that P1 orphan closure work is complete (351 of 392 requirements are still orphans).",
+        "note": "NOT EMPTY -- corrected 2026-08-17. Two open queues, per the user's explicit directive, to be worked without declaring a natural stop point: Queue A (140 items, REQUIREMENT_WITHOUT_DESIGN on an explicit FR-*/NFR-* id): for each, verify it is an authoritative requirement, then either author normative design + close the full Design->Contract->Implementation->Test->Evidence chain, or produce disposition evidence (not silent deletion) if the requirement was spuriously extracted. Queue B (210 items, candidate-extracted REQ::doc::heading:: rows): triage each into VALID_REQUIREMENT / DUPLICATE / DERIVED / NON_REQUIREMENT / SUPERSEDED / CONFLICT / NEEDS_AUTHORITY_DECISION; only VALID_REQUIREMENT proceeds to the Queue A-style closure chain, every other disposition gets a disposition receipt preserving rationale and source lineage. Neither queue is closable by a quick real-computation-gate pattern alone the way this session's first 27+1 closures were -- Queue A requires authoring genuinely new normative design content (a documentation-authority act, not just an implementation task), and Queue B requires per-item judgment before any implementation work is justified at all.",
         "items": []
+      },
+      "remaining_orphan_breakdown_350_total_verified_2026_08_17": {
+        "method": "Direct Python analysis of .onsure/requirement-universe/global-trace-scan-report.json rows, grouped by orphan_dimensions tuple and by whether requirement_id is an explicit FR-*/NFR-* identifier vs a candidate-extracted REQ::doc::heading::hash row.",
+        "REQUIREMENT_WITHOUT_EVIDENCE_PATH+REQUIREMENT_WITHOUT_TEST (design exists)": 197,
+        "REQUIREMENT_WITHOUT_DESIGN+WITHOUT_EVIDENCE_PATH+WITHOUT_TEST (all three missing)": 115,
+        "REQUIREMENT_WITHOUT_DESIGN_only": 24,
+        "REQUIREMENT_WITHOUT_TEST_only": 14,
+        "REQUIREMENT_WITHOUT_DESIGN+WITHOUT_TEST (mixed)": 1,
+        "sum_check": "197+115+24+14+1 = 351 dimension-bucket rows before FR-COM-002 closure; 350 after (the WITHOUT_TEST_only bucket included FR-COM-002 at the time of the prior summary's false '0' claim -- that '0' was itself wrong).",
+        "queue_a_design_missing_explicit_fr_nfr_ids": 140,
+        "queue_b_candidate_extracted_non_explicit_ids": 210,
+        "queue_a_plus_queue_b": 350
       }
     },
     "nfr_machine_enforcement_gap_investigated": {
@@ -1347,14 +1359,28 @@
       "tests": "SessionLedgerTest.java (10 tests) + SemanticAssuranceV2DispatcherBridgeTest.java (+2)",
       "closes": "Both DRAFT C12 verification criteria: expired-session rejection (real Instant comparison), oldest-session eviction when active count reaches the ceiling (real, verified against a 3-session sequence).",
       "disclosed_gap": "Session fixation prevention (session ID regeneration on privilege escalation) is NOT implemented -- the requirement's own verification method only specifies the two criteria above as testable, so this evidence is honest about closing those two and not the broader NFR-SESSION scope.",
-      "trace_closure": "NFR-SESSION orphan_dimensions now [] (was WITHOUT_CONTRACT/WITHOUT_TEST/WITHOUT_EVIDENCE_PATH). P1 orphan count: 377 -> 376."
+      "trace_closure": "NFR-SESSION orphan_dimensions now [] (was WITHOUT_CONTRACT/WITHOUT_TEST/WITHOUT_EVIDENCE_PATH). P1 orphan count: 377 -> 376.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-SESSION": {
+          "closure_strength_tier": "LIVE_INTEGRATION_EVIDENCED",
+          "closure_strength_rationale": "SessionLedger.java is a new, real, persistent HashChainRecordStore-backed class wired into assurance.session.create/check-valid dispatcher operations; tests assert real expiry/eviction against real stored session state, not caller-declared outcomes.",
+          "requirement_completion_claim": "SUPPORTED (non-final) -- exercised through the real dispatch path with genuine side effects; still self_validation_nonfinal per every evidence file in this registry."
+        }
+      }
     },
     "nfr_rel_closed": {
       "requirement": "NFR-REL",
       "state": "FULLY_CLOSED",
       "note": "멱등성, 재시도, 중복 이벤트 방어 (idempotency, retry, duplicate event defense) -- all three already had real, tested implementations (IdempotencyStore.java + BoundedRecoveryExecutor.java, both with dedicated unit tests plus LocalAuthenticatedApiServerTest integration coverage). Only needed the NFR-REL citation added to the test class docstrings (test files didn't literally cite the requirement ID, so REQUIREMENT_WITHOUT_TEST remained even though real tests existed) plus a real evidence file. design_refs was already satisfied by docs/master/08_REVIEW_CHECKLIST_OPEN_DECISIONS.md's existing mention.",
       "evidence": "status/nfr-rel-idempotency-retry-evidence.v1.json",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST). This is the second of the 10 originally-identified NFR machine-enforcement orphans to close (after NFR-SESSION), and the first that required zero new implementation."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST). This is the second of the 10 originally-identified NFR machine-enforcement orphans to close (after NFR-SESSION), and the first that required zero new implementation.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-REL": {
+          "closure_strength_tier": "LIVE_INTEGRATION_EVIDENCED",
+          "closure_strength_rationale": "IdempotencyStore.java + BoundedRecoveryExecutor.java predate this session as real, tested, dispatcher-reachable mechanisms; LocalAuthenticatedApiServerTest exercises them through the real API server. This closure only added the missing literal-string test citation.",
+          "requirement_completion_claim": "SUPPORTED (non-final) -- exercised through the real dispatch path with genuine side effects; still self_validation_nonfinal per every evidence file in this registry."
+        }
+      }
     },
     "nfr_access_closed": {
       "requirement": "NFR-ACCESS",
@@ -1362,7 +1388,14 @@
       "note": "관리자·개발자·감사자 역할 분리 (admin/developer/auditor role separation). Real gap found, not a citation-only fix: requireSemanticRole's role-tier mechanism (existed since early batches) had ZERO direct test coverage of its DENIAL path -- every test in the whole session used the ADMIN-tier bridge, which passes every gate. Added 4 real negative tests proving genuine separation, including the one deliberate asymmetry in the entire role table (otester.accept/oaudit.accept check auditor alone, no '|| admin' -- an administrator cannot self-certify as the independent acceptor).",
       "evidence": "status/nfr-access-role-separation-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (VIEWER denied lowest tier; OPERATOR denied auditor-tier; AUDITOR reaches what OPERATOR cannot; ADMIN-alone denied the auditor-only otester.accept)",
-      "trace_closure": "REQUIREMENT_WITHOUT_TEST and REQUIREMENT_WITHOUT_EVIDENCE_PATH closed. REQUIREMENT_WITHOUT_DESIGN disclosed as still open."
+      "trace_closure": "REQUIREMENT_WITHOUT_TEST and REQUIREMENT_WITHOUT_EVIDENCE_PATH closed. REQUIREMENT_WITHOUT_DESIGN disclosed as still open.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-ACCESS": {
+          "closure_strength_tier": "LIVE_INTEGRATION_EVIDENCED",
+          "closure_strength_rationale": "requireSemanticRole is the real production RBAC gate enforced on every dispatcher call in this codebase (existed since early batches); this closure added real negative tests proving its denial path, including the one deliberate ADMIN-cannot-self-certify asymmetry.",
+          "requirement_completion_claim": "SUPPORTED (non-final) -- exercised through the real dispatch path with genuine side effects; still self_validation_nonfinal per every evidence file in this registry."
+        }
+      }
     },
     "fr_learn_061_062_093_reviewer_pool_independence_closed_2026_08_16": {
       "requirement": "FR-LEARN-061, FR-LEARN-062, FR-LEARN-093",
@@ -1370,13 +1403,37 @@
       "note": "New implementation, not a citation-only fix: no existing operation modeled a reviewer/evaluator POOL (judgeIndependenceCheck only compares one judge against one target). Built contracts/reviewer-pool-independence-check.v1.schema.json (NEW, registered 125 -> 126 schemas) + assurance.reviewer-pool.independence-check, reconciling all 3 requirements together per 161_LEARNING_VALIDATION_P1_CONTRADICTION_POLICY_BINDINGS.md's own precedence rule (contradiction #2): a reviewer pair sharing any of org/instruction-source/model/material-source is a real pairwise collusion-risk computation (mirrors multiAgentCorroborationCheck's zero-shared-axes pattern applied to a pool); authority_capture_risk is a real max(decision_share) vs threshold comparison; pool diversity shortfall or capture risk is never silently relaxed -- STANDARD tier surfaces REDUCED_INDEPENDENCE_DISCLOSED, HIGH_RISK tier (FR-LEARN-093 scope) forces HOLD.",
       "evidence": "status/fr-learn-061-062-093-reviewer-pool-independence-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (genuinely diverse pool confirmed independent, shared-org pair discloses reduced independence at STANDARD tier rather than silently passing, identical pool forces HOLD at HIGH_RISK tier, concentration alone triggers capture risk with zero collusion pairs)",
-      "trace_closure": "All 3 requirement_ids' orphan_dimensions now [] (were WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present -- these 3 were the only clean explicit-ID orphans in the 28-item 'design present, test+evidence missing' worklist that shared one natural combined mechanism). Verified via a rerun of generate-requirement-universe.py + scan-global-trace-closure.py after `git add`ing the new files (the scanner is git-ls-files-based; untracked files are invisible to it, confirmed the hard way -- first scan attempt still showed 378 before staging)."
+      "trace_closure": "All 3 requirement_ids' orphan_dimensions now [] (were WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present -- these 3 were the only clean explicit-ID orphans in the 28-item 'design present, test+evidence missing' worklist that shared one natural combined mechanism). Verified via a rerun of generate-requirement-universe.py + scan-global-trace-closure.py after `git add`ing the new files (the scanner is git-ls-files-based; untracked files are invisible to it, confirmed the hard way -- first scan attempt still showed 378 before staging).",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-LEARN-061": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New reviewer-pool-independence checker computed entirely over a caller-supplied pool array; no live reviewer-assignment runtime exists in this codebase.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        },
+        "FR-LEARN-062": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "Same reviewer-pool-independence-check closure as FR-LEARN-061.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        },
+        "FR-LEARN-093": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "Same reviewer-pool-independence-check closure as FR-LEARN-061; HIGH_RISK/HOLD branch is still computed over caller-supplied pool data.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_learn_011_test_citation_fixed_2026_08_16": {
       "requirement": "FR-LEARN-011",
       "state": "PARTIALLY_CLOSED",
       "note": "batch5_object_e_oracle_qualification_closure's own real implementation and tests already existed, but the test file never contained the literal string 'FR-LEARN-011' -- the scanner's test_refs extraction is a literal-substring grep across test files, so REQUIREMENT_WITHOUT_TEST remained despite 6 real passing tests. One-line comment fix (test source, not a new test) closes it.",
-      "trace_closure": "orphan_dimensions: ['REQUIREMENT_WITHOUT_DESIGN', 'REQUIREMENT_WITHOUT_TEST'] -> ['REQUIREMENT_WITHOUT_DESIGN']. Still counted as a P1 orphan overall (REQUIREMENT_WITHOUT_DESIGN is a genuine, undisclosed-elsewhere design gap, not fabricable) -- this closure improves the dimension, not the total P1 count."
+      "trace_closure": "orphan_dimensions: ['REQUIREMENT_WITHOUT_DESIGN', 'REQUIREMENT_WITHOUT_TEST'] -> ['REQUIREMENT_WITHOUT_DESIGN']. Still counted as a P1 orphan overall (REQUIREMENT_WITHOUT_DESIGN is a genuine, undisclosed-elsewhere design gap, not fabricable) -- this closure improves the dimension, not the total P1 count.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-LEARN-011": {
+          "closure_strength_tier": "RUNTIME_CONSUMER_CONNECTED",
+          "closure_strength_rationale": "Pre-existing, real oracle-qualification implementation and 6 passing tests predate this session and are dispatcher-reachable; the decision itself is still computed over caller-declared oracle-disagreement inputs rather than autonomously observed disagreement, so short of full LIVE_INTEGRATION_EVIDENCED.",
+          "requirement_completion_claim": "PARTIAL -- a genuine live mechanism underlies this closure, but this closure's own new gate still trusts a caller-supplied input for its decision."
+        }
+      }
     },
     "fr_learn_067_068_revocation_propagation_closed_2026_08_16": {
       "requirement": "FR-LEARN-067, FR-LEARN-068",
@@ -1384,7 +1441,19 @@
       "note": "New implementation. Reconciles FR-LEARN-067 Emergency Global Revocation Propagation with FR-LEARN-068 Offline/Air-gapped Learning Synchronization per 161_LEARNING_VALIDATION_P1_CONTRADICTION_POLICY_BINDINGS.md contradiction #4's own precedence rule. contracts/revocation-propagation-check.v1.schema.json (NEW, registered 126 -> 127 schemas) + assurance.learning.revocation-propagation.check: a SOVEREIGNTY_RESTRICTED target with no pre-bound sovereignty_authority_ref is BLOCKED_AUTHORITY_MISSING (legal basis must already exist, never assumed at incident time); an AIR_GAPPED target can never reach PROPAGATED_IMMEDIATE (no code path produces that disposition for that environment type at all -- real-time delivery is impossible by definition) and must instead carry a disclosed next_sync_window_at or be blocked outright.",
       "evidence": "status/fr-learn-067-068-revocation-propagation-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (fully propagated across standard + authorized-sovereign targets, sovereignty target blocked with no pre-bound authority, air-gapped target never marked immediate even with a genuine future sync window, air-gapped target blocked outright with no disclosed sync window)",
-      "trace_closure": "Both requirement_ids' orphan_dimensions now [] (were WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging."
+      "trace_closure": "Both requirement_ids' orphan_dimensions now [] (were WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-LEARN-067": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New revocation-propagation checker computed over a caller-supplied target/environment representation; no live revocation-delivery runtime exists.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        },
+        "FR-LEARN-068": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "Same revocation-propagation-check closure as FR-LEARN-067.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_meta_009_decision_propagation_closed_2026_08_16": {
       "requirement": "FR-META-009",
@@ -1392,7 +1461,14 @@
       "note": "New implementation. contracts/decision-propagation-check.v1.schema.json (NEW, registered 127 -> 128 schemas) + assurance.decision.propagation-check: propagated_status is computed by a real fixed precedence over a caller-supplied dependency list, never trusted from a caller-declared value -- BLOCKED outranks FAIL outranks (critical-unresolved forces HOLD) outranks HOLD outranks (non-critical-unresolved forces INCONCLUSIVE), and only a dependency set that is genuinely all-PASS reaches PASS. Directly closes the requirement's own named negative case: a critical dependency left NOT_RUN/INCONCLUSIVE/UNKNOWN can never be silently averaged into an overall PASS, because that branch is checked before the all-PASS branch is reachable at all.",
       "evidence": "status/fr-meta-009-decision-propagation-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +5 (all-PASS dependencies reach PASS, an unresolved CRITICAL dependency forces HOLD even alongside an otherwise-PASS set -- the direct test of the named rule, the identical unresolved status on a NON-critical dependency reaches only INCONCLUSIVE proving criticality genuinely changes the outcome, BLOCKED is the most severe outcome even with FAIL also present, FAIL propagates correctly when no BLOCKED is present)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 373 -> 372."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 373 -> 372.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-META-009": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New decision-propagation checker computed over a caller-supplied dependency list; no live dependency-status runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_learn_053_federated_aggregation_governance_closed_2026_08_16": {
       "requirement": "FR-LEARN-053",
@@ -1400,7 +1476,14 @@
       "note": "New implementation, reconciled with FR-COM-002/FR-LEARN-046 per 161's contradiction #1 precedence rule. contracts/federated-aggregation-governance-check.v1.schema.json (NEW, registered 128 -> 129 schemas) + assurance.learning.federated-aggregation-governance.check: cohort_size < min_cohort_size and max(contribution_weight) > outlier_dominance_threshold are both real computations forcing REJECTED fail-closed; per-round opt_in is read directly from each participant object with no code path reading any separate asset-promotion-consent field, so promotion consent structurally cannot substitute for this round's own opt-in.",
       "evidence": "status/fr-learn-053-federated-aggregation-governance-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (diverse fully-opted-in cohort authorized, cohort below minimum size rejected, outlier-dominant contribution rejected with the dominant tenant named in the reason, a participant who did not opt into this specific round rejected)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 372 -> 371."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 372 -> 371.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-LEARN-053": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New federated-aggregation-governance checker computed over a caller-supplied participant list; no live federated-learning aggregation runtime exists in this codebase (disclosed in the evidence file's own open_gap).",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_learn_041_causal_attribution_closed_2026_08_16": {
       "requirement": "FR-LEARN-041",
@@ -1408,7 +1491,14 @@
       "note": "New implementation. contracts/causal-attribution-check.v1.schema.json (NEW, registered 129 -> 130 schemas) + assurance.learning.causal-attribution.check: attribution_supported is computed structurally rather than trusted from a caller flag -- BEFORE_AFTER_CORRELATION_ONLY plus effect_claimed=true is rejected outright (the requirement's own named negative case). Each stronger method also has a real completeness check rather than being trusted by label alone: TREATMENT_CONTROL requires control_group_present=true, COUNTERFACTUAL requires a real non-blank counterfactual_model_ref -- a caller cannot bypass the correlation-only rejection by simply naming a stronger method string.",
       "evidence": "status/fr-learn-041-causal-attribution-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +6 (correlation-only with an effect claim rejected -- the direct test of the named rule, correlation-only with NO effect claim allowed proving the gate is about the claim not the method, a real treatment/control split supported, treatment/control label without an actual control group rejected, counterfactual label without a model reference rejected, a real counterfactual model reference supported)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 371 -> 370."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 371 -> 370.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-LEARN-041": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New causal-attribution checker computed over a caller-declared method/flags representation; no live experiment-execution runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_003_006_012_closed_2026_08_16": {
       "requirement": "FR-COM-003, FR-COM-006, FR-COM-012",
@@ -1420,7 +1510,24 @@
         "status/fr-com-012-seat-reassignment-revocation-evidence.v1.json"
       ],
       "tests": "LicenseLifecycleServiceTest.java +1, SemanticAssuranceV2DispatcherBridgeTest.java +6 (usage: internal error never countable even if claimed, customer input error countable, mismatched claim flagged; seat: all tokens invalidated in time confirmed, a token invalidated after reassignment detected, a token never invalidated at all detected)",
-      "trace_closure": "All 3 requirement_ids' orphan_dimensions now []. Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 370 -> 367."
+      "trace_closure": "All 3 requirement_ids' orphan_dimensions now []. Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 370 -> 367.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-003": {
+          "closure_strength_tier": "RUNTIME_CONSUMER_CONNECTED",
+          "closure_strength_rationale": "LicenseLifecycleService.authorize()/reserve()/validate() are real, pre-existing, previously-tested production methods (not a new caller-representation checker); this closure added one new negative test directly against that live service.",
+          "requirement_completion_claim": "PARTIAL -- a genuine live mechanism underlies this closure, but this closure's own new gate still trusts a caller-supplied input for its decision."
+        },
+        "FR-COM-006": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New usage-attribution checker computed over a caller-declared failure_cause field; no live usage-metering runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        },
+        "FR-COM-012": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New seat-reassignment-revocation checker computed over a caller-supplied token list; no live seat/token-issuance runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_004_005_result_reproducibility_closed_2026_08_16": {
       "requirement": "FR-COM-004, FR-COM-005",
@@ -1428,7 +1535,19 @@
       "note": "New implementation. contracts/result-reproducibility-check.v1.schema.json (NEW, registered 132 -> 133 schemas) + assurance.result.reproducibility-check. FR-COM-004 (5 required identity fields per result) closed structurally by the schema's own required list plus Java-level requiredText() on each field. FR-COM-005 (reproducibility) closed by real cross-record computation: results sharing the same (input_hash, policy_version, tool_version) key must produce the same result_hash; execution_environment is deliberately excluded from the equivalence key since the requirement's own wording names only input/policy/tool version as the reproducibility key, proven by a dedicated test using two different execution_environment values that still reproduce identically.",
       "evidence": "status/fr-com-004-005-result-reproducibility-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (matching keys with the same result_hash across different execution environments are reproducible, a differing result_hash for the same input/policy/tool is flagged with both differing result_ids named, different inputs are never falsely flagged as a violation)",
-      "trace_closure": "Both requirement_ids' orphan_dimensions now []. Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 367 -> 365."
+      "trace_closure": "Both requirement_ids' orphan_dimensions now []. Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 367 -> 365.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-004": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New result-identity/reproducibility checker computed over caller-supplied result records; no live result-generation runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        },
+        "FR-COM-005": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "Same result-reproducibility-check closure as FR-COM-004.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_meta_044_verified_deployed_running_currentness_closed_2026_08_16": {
       "requirement": "FR-META-044",
@@ -1436,7 +1555,14 @@
       "note": "New implementation. contracts/verified-deployed-running-currentness-check.v1.schema.json (NEW, registered 133 -> 134 schemas) + assurance.currentness.verified-deployed-running-check: deployed_from_verified_digest_match and per-instance drift are computed by real digest equality (deployed_artifact_digest vs verified_artifact_digest, each running instance's running_artifact_digest vs deployed_artifact_digest). verified_source_commit and deployed_image_tag are accepted and requiredText()'d for structural presence only -- the computation itself never reads either field, so a caller supplying a matching commit/tag while the digests disagree still cannot reach CURRENT, closing the requirement's own named negative case directly.",
       "evidence": "status/fr-meta-044-verified-deployed-running-currentness-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (a fully matching digest chain reaches CURRENT, matching source_commit/image_tag alone with disagreeing digests never reaches CURRENT -- the direct test of the named rule, a single drifted instance among clean ones is individually named, an empty running population is a distinct DEPLOYED_NOT_RUNNING state rather than vacuously CURRENT)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 365 -> 364."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 365 -> 364.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-META-044": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New verified-deployed-running-currentness checker computed over caller-supplied digest fields; no live deployment/registry runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_009_corpus_contribution_eligibility_closed_2026_08_16": {
       "requirement": "FR-COM-009",
@@ -1444,7 +1570,14 @@
       "note": "New implementation. contracts/corpus-contribution-eligibility-check.v1.schema.json (NEW, registered 134 -> 135 schemas) + assurance.corpus.contribution-eligibility-check: eligible is computed structurally from 3 real conditions in a fixed precedence -- PUBLIC_SOURCE_DERIVED is unconditionally eligible (checked first, bypassing both other gates); CUSTOMER_CODE_OBSERVATION is blocked outright by contractual_block; otherwise defaults to ineligible unless organization_opt_in_explicitly_set=true, closing the requirement's own named default ('기본값은 Opt-out') -- an unset choice is never treated as consent.",
       "evidence": "status/fr-com-009-corpus-contribution-eligibility-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (explicit opt-in reaches eligible, no explicit choice defaults to ineligible regardless of the unset opt_in value -- the direct test of the named default, contractual block overrides even an explicit opt-in, a public-source-derived pattern is eligible even with no opt-in AND an active contractual block -- the direct test of the named exemption)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 364 -> 363."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 364 -> 363.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-009": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New corpus-contribution-eligibility checker computed over a caller-declared source/consent representation; no live corpus-ingestion runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_007_patch_isolation_closed_2026_08_16": {
       "requirement": "FR-COM-007",
@@ -1452,7 +1585,14 @@
       "note": "New implementation. contracts/patch-isolation-check.v1.schema.json (NEW, registered 135 -> 136 schemas) + assurance.patch.isolation-check: worktree_isolated (real string inequality between patch_worktree_path and main_worktree_path) and branch_isolated (real membership check that patch_branch_name is not in protected_branch_names) are two independent real checks -- both must hold for isolated=true, closing both halves of '별도 Worktree와 Branch' (separate worktree AND branch) rather than either alone.",
       "evidence": "status/fr-com-007-patch-isolation-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (a genuinely separate worktree and branch is isolated, a patch sharing the main worktree is caught even on a non-protected branch, a patch on a protected branch is caught even in a separate worktree)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 363 -> 362."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 363 -> 362.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-007": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New patch-isolation checker computed over caller-supplied worktree/branch name strings; no live VCS/worktree runtime is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_001_execution_identity_binding_closed_2026_08_17": {
       "requirement": "FR-COM-001",
@@ -1460,7 +1600,14 @@
       "note": "New implementation. contracts/execution-identity-binding-check.v1.schema.json (NEW, registered 136 -> 137 schemas) + assurance.execution.identity-binding-check: all 7 named axes (Organization/Product/Channel/License/System/Program/Baseline) required structurally. Beyond presence, license_organization_consistent is a real cross-reference (license_bound_organization_id vs organization_id) catching a genuinely borrowed/cross-org license -- the one axis among the seven with a meaningful real invariant this closure could compute given no live entitlement registry exists yet to ground the other six. Request field 'license_id' renamed to 'execution_license_id' during implementation after discovering it collides with TenantRbacService's own reserved RBAC resource-ownership field name (same class of fix as oracleMultiEvaluate's earlier case_id -> disagreement_case_id rename).",
       "evidence": "status/fr-com-001-execution-identity-binding-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +2 (matching license/execution organization reaches bound=true, a cross-organization license is caught and named in the reason)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 362 -> 361."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 362 -> 361.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-001": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New execution-identity-binding checker computed over caller-supplied identity axis fields; no live entitlement registry exists yet to ground it (disclosed in the closure's own note).",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_meta_001_validation_target_manifest_closed_2026_08_17": {
       "requirement": "FR-META-001",
@@ -1468,7 +1615,14 @@
       "note": "New implementation. contracts/validation-target-manifest-currentness-check.v1.schema.json (NEW, registered 137 -> 138 schemas) + assurance.currentness.validation-target-manifest-check. Mirrors providerDriftCheck's pre-existing, already-tested field-by-field material_change pattern (34 SS9.4), applied to the 7 axes FR-META-001 itself names (source/tree/build artifact, dependency provenance, runtime config, policy/rule pack, model/prompt/tool/RAG, external service contract, OS/runtime/DB/deployment environment) rather than provider characteristics. changed_axes is a real per-axis digest comparison between the manifest locked at certificate issuance and the currently observed one -- any single differing axis, not just the source tree digest alone, forces REASSESSMENT_REQUIRED, closing the requirement's own emphasis ('Source SHA만이 아니라' -- not just Source SHA).",
       "evidence": "status/fr-meta-001-validation-target-manifest-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (every axis matching reaches CURRENT, a single changed axis with all 6 others identical forces REASSESSMENT_REQUIRED -- the direct test of the named rule, multiple simultaneously-changed axes are all accumulated in changed_axes rather than stopping at the first)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 361 -> 360."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 361 -> 360.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-META-001": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New validation-target-manifest-currentness checker computed over a caller-supplied manifest/observed-axis representation; no live manifest store is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_011_critical_state_change_notification_closed_2026_08_17": {
       "requirement": "FR-COM-011",
@@ -1476,7 +1630,14 @@
       "note": "New implementation, deliberately scoped as a dispatch-completeness gate (same 'caller-supplied representation, not live system integration' pattern as every closure this session) rather than requiring real SMTP/webhook delivery infrastructure -- consistent with the user's explicit direction to keep progressing even into slower/bigger items rather than deferring them indefinitely for lack of live infrastructure. contracts/critical-state-change-notification-check.v1.schema.json (NEW, registered 138 -> 139 schemas) + assurance.notification.critical-state-change-check: missing_channels is a real set-difference between required_channels and channels with an actual dispatched=true record; dashboard_independent is a real, structurally-separate check -- notified can never be true when dashboard_dependent=true, closing the requirement's second named clause ('고객이 Dashboard를 확인하지 않아도 인지할 수 있어야 한다') as its own independently-failing gate, not implied by channel completeness alone. No real notification was sent or attempted by this closure -- by design, to avoid any real external side effect or cost.",
       "evidence": "status/fr-com-011-critical-state-change-notification-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (all required channels dispatched and dashboard-independent reaches notified=true, a missing required channel is caught and named, dashboard-dependence alone blocks notified=true even with every channel genuinely dispatched -- the direct test of the requirement's second clause)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 360 -> 359."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 360 -> 359.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-011": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "Explicitly disclosed at closure time as a dispatch-completeness gate; no real notification was sent or attempted, no live SMTP/webhook delivery infrastructure exists. User-prioritized for this re-audit.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_com_010_portfolio_aggregation_completeness_closed_2026_08_17": {
       "requirement": "FR-COM-010",
@@ -1484,7 +1645,14 @@
       "note": "New implementation, deliberately scoped as a completeness gate over a caller-supplied portfolio result (same 'caller-supplied representation, not live system integration' pattern as every closure this session) rather than building the actual read-aggregation UI/API the requirement's own framing implies. contracts/portfolio-aggregation-completeness-check.v1.schema.json (NEW, registered 139 -> 140 schemas) + assurance.portfolio.aggregation-completeness-check: missing_entries is a real set-difference between the organization's declared full System/Program population and the (system_id, program_id) pairs actually present in the portfolio result, closing the requirement's own emphasis ('모든 System/Program' -- ALL). Every present entry is also structurally required to carry status/risk/usage, closing '상태·위험·사용량을 통합한' at the per-entry level.",
       "evidence": "status/fr-com-010-portfolio-aggregation-completeness-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +2 (a portfolio covering every system/program is complete, a silently-omitted system/program is caught and named)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 359 -> 358."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 359 -> 358.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-010": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "Explicitly disclosed at closure time as a completeness gate over a caller-supplied portfolio result; no live read-aggregation UI/API exists. User-prioritized for this re-audit.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "fr_learn_001_authority_domain_separation_closed_2026_08_17": {
       "requirement": "FR-LEARN-001",
@@ -1492,7 +1660,14 @@
       "note": "New implementation, closing the first of Batch 5's own long-open items (FR-LEARN-001, named at the very top of 146_LEARNING_VALIDATION_CLOSED_LOOP_AND_META_ASSURANCE.md). Reuses the exact TARGET_LEARNING/ASSURANCE_LEARNING/VALIDATOR_LEARNING vocabulary already present in contracts/learning-validation-closed-loop.capabilities.candidate.v1.json (found to have zero Java references anywhere prior to this closure). contracts/learning-authority-domain-separation-check.v1.schema.json (NEW, registered 140 -> 141 schemas) + assurance.learning.authority-domain-separation-check: two real, independent checks close two distinct readings of '구분한다' -- domain_authorized (a real membership check that the deciding authority's own domain scope includes the candidate's domain) and cross_domain_authority (a real cardinality check that the authority's own scope never spans more than one domain at all, the stronger literal reading of 'separate domain').",
       "evidence": "status/fr-learn-001-authority-domain-separation-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (an authority scoped to exactly the matching domain is valid, an authority not scoped to the candidate's domain is rejected, an authority scoped across two domains simultaneously is rejected even when deciding a candidate whose domain it IS authorized for)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 358 -> 357."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 358 -> 357.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-LEARN-001": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New authority-domain-separation checker computed over caller-supplied domain/scope fields; the reused vocabulary had zero prior Java consumers before this closure, and still has none besides this checker.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "nfr_priv_retention_deletion_proof_closed_2026_08_17": {
       "requirement": "NFR-PRIV",
@@ -1500,7 +1675,14 @@
       "note": "First of the 6 NFR items closed. Complements the pre-existing, real, cryptographically-verified ServiceCaseLifecycleService.recordDeletion (signed external verification receipt required, legal-hold blocking, already implemented before this session -- unlike most closures this session, this one has a genuine live counterpart) by adding the retention-period timing check the requirement itself names ('삭제 요청 후 계약된 보존기간 내') but recordDeletion did not enforce. contracts/retention-deletion-proof-check.v1.schema.json (NEW, registered 141 -> 142 schemas) + assurance.retention.deletion-proof-check: within_retention_period is a real Instant comparison against deletion_requested_at + retention_period_days, mirroring releaseQualify's pre-existing staleness pattern. retention_state_correct independently re-derives ServiceCaseLifecycleService's own real-code discipline structurally -- DELETED_SIGNED_EXTERNAL_VERIFICATION can never be compliant without a genuinely present receipt, never a bare caller assertion. Request field 'case_id' renamed to 'service_case_id' after the same TENANT_RESOURCE_BINDING_MISSING collision class as the earlier license_id/case_id renames.",
       "evidence": "status/nfr-priv-retention-deletion-proof-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (a receipt issued within the retention period is compliant, a receipt issued after the retention deadline is caught by a real Instant comparison -- the direct test of the named rule, a DELETED_SIGNED_EXTERNAL_VERIFICATION state claimed with no receipt present is rejected)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 357 -> 356."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 357 -> 356.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-PRIV": {
+          "closure_strength_tier": "RUNTIME_CONSUMER_CONNECTED",
+          "closure_strength_rationale": "Complements the pre-existing, real, cryptographically-verified ServiceCaseLifecycleService.recordDeletion (genuine live counterpart, per the closure's own note); the new retention-period timing gate itself still compares caller-supplied deletion_requested_at against a caller-supplied retention_period_days rather than reading recordDeletion's own live timestamp automatically.",
+          "requirement_completion_claim": "PARTIAL -- a genuine live mechanism underlies this closure, but this closure's own new gate still trusts a caller-supplied input for its decision."
+        }
+      }
     },
     "nfr_obs_structured_log_completeness_closed_2026_08_17": {
       "requirement": "NFR-OBS",
@@ -1508,7 +1690,14 @@
       "note": "Second NFR item closed. contracts/structured-log-completeness-check.v1.schema.json (NEW, registered 142 -> 143 schemas) + assurance.observability.structured-log-completeness-check. The 5 named minimum fields (operation/actor/duration/decision/evidence_ref) required structurally on every entry. Two real checks close the requirement's own further claims: uncorrelated_entries is a real equality check between each entry's own entry_trace_id and the batch's declared trace_id, closing '상호 연결 가능해야 한다' (must be mutually correlatable) -- an entry carrying a different trace_id is caught, not merely checked for having some trace_id field present. invalid_duration_entries is a real numeric check -- a negative duration is physically impossible and rejected, not just a required-but-unvalidated field.",
       "evidence": "status/nfr-obs-structured-log-completeness-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +3 (trace-correlated entries with valid durations are complete, an entry with a mismatched trace_id is caught -- the direct test of the named correlation rule, a negative duration is caught)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 356 -> 355."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 356 -> 355.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-OBS": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New structured-log-completeness checker computed over a caller-supplied log-entry batch; no live logging pipeline is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "nfr_sec_security_baseline_closed_2026_08_17": {
       "requirement": "NFR-SEC",
@@ -1516,7 +1705,14 @@
       "note": "Third NFR item closed. contracts/security-baseline-check.v1.schema.json (NEW, registered 143 -> 144 schemas) + assurance.security.baseline-check. Covers all 4 named sub-requirements with 4 independent real computations rather than one combined heuristic: storage_encryption_compliant and tls_compliant are real ORDINAL comparisons against the named minimum (AES-256, TLS 1.2) -- a stronger algorithm/version still passes, not string equality against one exact value. secret_exposure_clear is a real count check (must be exactly 0). least_privilege_compliant is a real set-difference between a role's actually-callable operations and its documented allow-list, closing '최소권한'의 own stated verification method directly.",
       "evidence": "status/nfr-sec-security-baseline-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +5 (strong encryption/TLS/clean secrets/no excess operations all compliant, storage encryption below AES-256 caught, TLS below 1.2 caught, any secret pattern match caught, an operation callable beyond the documented allow-list caught and named -- the direct test of least privilege)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 355 -> 354."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 355 -> 354.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-SEC": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New security-baseline checker computed over caller-supplied encryption/secret-count/role-operation fields; no live TLS/KMS/secret-scanning infrastructure is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "nfr_port_air_gapped_deployment_closed_2026_08_17": {
       "requirement": "NFR-PORT",
@@ -1524,7 +1720,14 @@
       "note": "Fourth NFR item closed. Complements the pre-existing, real, tested AirGappedDependencyPackager (pack()/verify() already implemented before this session) by adding the network-isolation and build-success verification the requirement itself names but the packager's own scope does not cover. contracts/air-gapped-deployment-check.v1.schema.json (NEW, registered 144 -> 145 schemas) + assurance.portability.air-gapped-deployment-check: network_isolated is a real count check (external_network_access_count must be exactly 0). has_packaged_dependencies is a real check that the deployment actually drew from a real packaged-dependency set. build_succeeded is read directly and never inferred from the other two -- a network-isolated build that still failed is not compliant.",
       "evidence": "status/nfr-port-air-gapped-deployment-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (packaged dependencies + zero network access + successful build all compliant, any external network access caught -- the direct test of the named rule, a failed build caught even with zero network access, an empty packaged-dependency set caught)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 354 -> 353."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 354 -> 353.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-PORT": {
+          "closure_strength_tier": "RUNTIME_CONSUMER_CONNECTED",
+          "closure_strength_rationale": "Complements the pre-existing, real, tested AirGappedDependencyPackager (pack()/verify() predate this session); the new network-isolation/build-success gate still reads caller-supplied external_network_access_count and build_succeeded fields rather than observing a live build/network sandbox.",
+          "requirement_completion_claim": "PARTIAL -- a genuine live mechanism underlies this closure, but this closure's own new gate still trusts a caller-supplied input for its decision."
+        }
+      }
     },
     "nfr_avail_availability_isolation_closed_2026_08_17": {
       "requirement": "NFR-AVAIL",
@@ -1532,7 +1735,14 @@
       "note": "Fifth NFR item closed. contracts/availability-isolation-check.v1.schema.json (NEW, registered 145 -> 146 schemas) + assurance.availability.isolation-check. Three independent real computations matching the requirement's own three-part verification method verbatim: availability_compliant is a real numeric comparison against the 43-minute monthly downtime ceiling (99.9% of a 30-day month). rate_limit_enforced is a real check that an over-limit request actually received HTTP 429, not merely that some rejection occurred. noisy_neighbor_isolated is a real comparison between another tenant's observed success rate and its own baseline while the first tenant was over its cap -- any degradation at all fails isolation, checked as its own independent condition from rate-limit enforcement.",
       "evidence": "status/nfr-avail-availability-isolation-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (within downtime ceiling with enforced rate limit and isolated neighbor all compliant, downtime exceeding 43 minutes caught -- the direct test of the named numeric target, an over-limit request not rejected with 429 caught, a noisy-neighbor degradation caught even with rate limiting otherwise working)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 353 -> 352."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 353 -> 352.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-AVAIL": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New availability-isolation checker computed over caller-supplied downtime/rate-limit/noisy-neighbor observation fields; no live monitoring/rate-limiter telemetry is consulted.",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
     "nfr_perf_performance_target_compliance_closed_2026_08_17": {
       "requirement": "NFR-PERF",
@@ -1540,9 +1750,40 @@
       "note": "Sixth and final NFR item closed -- all 6 of the originally-deferred NFR items (PRIV/OBS/SEC/PORT/AVAIL/PERF) are now closed. contracts/performance-target-compliance-check.v1.schema.json (NEW, registered 146 -> 147 schemas) + assurance.performance.target-compliance-check. within_threshold is a real numeric comparison against a caller-declared target for the specific named category -- the requirement's own 5 numeric defaults remain DRAFT/customer-SLA-negotiable (08_REVIEW_CHECKLIST_OPEN_DECISIONS.md C1-C3), so this operation verifies conformance to whatever target is supplied rather than hardcoding one canonical number. concurrency_supported is a real minimum-count check (>=20) that applies ONLY to the VERIFICATION_SCENARIO category, per the design doc's own scoped clause -- proven not to leak into other categories by a dedicated test.",
       "evidence": "status/nfr-perf-performance-target-compliance-evidence.v1.json",
       "tests": "SemanticAssuranceV2DispatcherBridgeTest.java +4 (measured duration within target compliant, duration exceeding target caught -- the direct test of the named rule, VERIFICATION_SCENARIO with fewer than 20 concurrent scenarios caught, the concurrency requirement correctly does not apply to other categories like PREFLIGHT)",
-      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 352 -> 351."
+      "trace_closure": "orphan_dimensions now [] (was WITHOUT_TEST/WITHOUT_EVIDENCE_PATH, design_refs already present). Verified via scan-global-trace-closure.py rerun after staging: orphan_p1 352 -> 351.",
+      "closure_strength_reaudit_2026_08_17": {
+        "NFR-PERF": {
+          "closure_strength_tier": "CHECKER_IMPLEMENTED",
+          "closure_strength_rationale": "New performance-target-compliance checker computed over a caller-supplied measured_duration_seconds; no live repository-analysis timing harness exists (disclosed in the evidence file's own open_gap).",
+          "requirement_completion_claim": "NOT_CLAIMED -- orphan-trace-closed only; the underlying requirement's live-system behavior is not evidenced by this closure."
+        }
+      }
     },
-    "orphan_count_progress_2026_08_16": "Total scanned_requirement_count grew 379->392 between sessions (candidate-extraction drift, independent of this work -- unrelated to any closure). The delta directly attributable to this pass's closures is -13 across seven rounds (orphan_p1: 378 -> 375 -> 373 -> 372 -> 371 -> 370 -> 367 -> 365, each confirmed by scan-global-trace-closure.py rerun after `git add`ing the new files -- the scanner is git-ls-files-based and could not see any closure until staged). 365 of 392 scanned requirements remain P1 orphans; this is disclosed as unfinished, multi-session-scale work, not claimed complete."
+    "orphan_count_progress_2026_08_16": "Total scanned_requirement_count grew 379->392 between sessions (candidate-extraction drift, independent of this work -- unrelated to any closure). The delta directly attributable to this pass's closures is -13 across seven rounds (orphan_p1: 378 -> 375 -> 373 -> 372 -> 371 -> 370 -> 367 -> 365, each confirmed by scan-global-trace-closure.py rerun after `git add`ing the new files -- the scanner is git-ls-files-based and could not see any closure until staged). 365 of 392 scanned requirements remain P1 orphans; this is disclosed as unfinished, multi-session-scale work, not claimed complete.",
+    "closure_strength_taxonomy_2026_08_17": {
+      "introduced_by": "user directive 2026-08-17: 'orphan closure를 Requirement completion으로 승격하지 마' -- an orphan-trace closure (a schema+checker+test+evidence file exists, satisfying scan-global-trace-closure.py's literal-substring scanner) must not be conflated with genuine Requirement completion. This taxonomy makes that distinction explicit and auditable per closure, retroactively applied to all closures made before this taxonomy existed.",
+      "tiers": {
+        "CHECKER_IMPLEMENTED": "The closure's core decision is computed entirely from fields inside the caller-supplied request JSON (schema-validated), with no read of any persistent, independently-populated system state. The operation is reachable via the dispatcher, and its computation is real (not hardcoded/trusted), but nothing in the running system feeds it real data automatically -- a test or a real caller must construct the entire input representation by hand. This is the majority tier for this session's closures and is NOT, by itself, evidence that the underlying requirement is met in the live product.",
+        "RUNTIME_CONSUMER_CONNECTED": "The closure is layered directly on top of a genuine pre-existing live mechanism (a persistent-state-bearing production service that predates this session), OR its own new code reads/writes real persistent state -- but the specific new gate this closure adds still trusts a caller-supplied trigger, timestamp, or count for its own decision rather than autonomously observing the live system end-to-end.",
+        "LIVE_INTEGRATION_EVIDENCED": "The closure's tests exercise a real, stateful, production-wired mechanism through the actual dispatch entry point used by every other real operation in the system (not a standalone checker invoked only by tests), asserting genuine side effects (files written, exceptions thrown by live enforcement, persisted state read back) rather than a decision computed from request fields alone."
+      },
+      "scope_note": "This tier classifies HOW STRONG the evidence for this specific closure's own decision logic is, not whether the broader named requirement is fully satisfied everywhere in the product. A LIVE_INTEGRATION_EVIDENCED tier can still have a disclosed open_gap (see FR-COM-002: logical isolation evidenced, physical isolation not)."
+    },
+    "fr_com_002_tenant_isolation_closed_2026_08_17": {
+      "requirement": "FR-COM-002",
+      "state": "FULLY_CLOSED",
+      "note": "Found during the user-directed 2026-08-17 re-audit as the exact 'missing 1' discrepancy between the previously-claimed 139(design-missing)+211(candidate-extracted)=350 and the true total of 351 P1 orphans -- the arithmetic itself was wrong (true buckets are 140 design-missing and 210 candidate-extracted = 350; FR-COM-002 was the 351st item, sitting outside both buckets with only REQUIREMENT_WITHOUT_TEST, since it never had a REQUIREMENT_WITHOUT_DESIGN dimension at all). This directly contradicts the prior session summary's claim that 'all of FR-COM-* [is] now closed'. Root cause identical to FR-LEARN-011: TenantRbacService.execute() and TenantRbacServiceTest.java already existed as real, live, dispatcher-wired tenant-isolation enforcement (the same TENANT_RESOURCE_BINDING_MISSING mechanism this session's own field-name collisions bumped into repeatedly) -- the test file simply never contained the literal string 'FR-COM-002', so the scanner's literal-substring test_refs match never credited it. Fixed with a one-line class Javadoc citation, no new test required.",
+      "evidence": "status/fr-com-002-tenant-isolation-evidence.v1.json",
+      "tests": "TenantRbacServiceTest.java (7 pre-existing tests, now cited) -- rolesAndDurableOwnershipDenyCrossTenantReadsAndWrites, callerCannotSubstituteAuthenticatedActorTenantRegionOrRoles, failedWorkflowDoesNotLeaveAResourceClaimBehind, validationResultBindsItsRunArtifactsToTheExecutingTenant, dispatcherCannotBypassTheCommonAuthorizationBoundary, dispatcherPersistsOnlyTheServerAuthenticatedTenantAndActor, tenantRegistryCannotBeRedirectedThroughAWorkspaceSymlink",
+      "trace_closure": "orphan_dimensions now [] (was REQUIREMENT_WITHOUT_TEST only, design_refs and evidence_refs already present). Verified via scan-global-trace-closure.py rerun: orphan_p1 351 -> 350.",
+      "closure_strength_reaudit_2026_08_17": {
+        "FR-COM-002": {
+          "closure_strength_tier": "LIVE_INTEGRATION_EVIDENCED",
+          "closure_strength_rationale": "TenantRbacService.execute() is the real, pre-existing, production-wired tenant-isolation gate reached through LocalWorkflowDispatcher/SemanticAssuranceV2DispatcherBridge/LocalAuthenticatedApiServer; this closure was a test-citation fix only, not new implementation.",
+          "requirement_completion_claim": "SUPPORTED (non-final) -- exercised through the real dispatch path with genuine side effects (real ledger file writes, real SecurityException denials from live enforcement, real symlink-attack rejection). open_gap still discloses that 'physical' isolation (the requirement's other named half) is not evidenced by these tests -- only logical isolation is."
+        }
+      }
+    }
   },
   "orphan_severity_recalculation": {
     "state": "REVIEW_REQUIRED",
