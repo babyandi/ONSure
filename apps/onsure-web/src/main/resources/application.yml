@@ -12,6 +12,8 @@ onsure:
   core:
     catalog-root: ${ONSURE_CORE_CATALOG_ROOT:}
     validation-root: ${ONSURE_CORE_VALIDATION_ROOT:}
+    session-ledger-root: ${ONSURE_SESSION_LEDGER_ROOT:}
+    session-user-id: ${ONSURE_SESSION_USER_ID:}
 
 server:
   shutdown: graceful

@@ -5,6 +5,7 @@ Tego는 등록된 AI 프로그램과 일반 소프트웨어를 학습·검증하
 Tego는 ONSure의 후속 브랜드입니다. 기존 `onsure` 명령, `ONSURE_*` 환경 변수, `kr.co.oruda.onsure` Java 패키지와 증적 Contract ID는 이전 설치 및 검증 체인과의 호환성을 위해 유지합니다. 새 화면과 배포 자료에서는 Tego를 제품명으로 사용합니다.
 
 저장소 이전과 재출시 절차는 [`docs/64_TEGO_RELAUNCH_AND_REPOSITORY_MIGRATION.md`](docs/64_TEGO_RELAUNCH_AND_REPOSITORY_MIGRATION.md)를 따릅니다.
+과거 분기와 로컬 전달 산출물의 통합 결정은 [`docs/65_RESIDUAL_BRANCH_CONSOLIDATION.md`](docs/65_RESIDUAL_BRANCH_CONSOLIDATION.md)에 기록합니다.
 
 ## 제품 원칙
 

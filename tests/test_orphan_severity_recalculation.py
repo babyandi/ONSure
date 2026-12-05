@@ -69,11 +69,15 @@ class OrphanSeverityRecalculationTest(unittest.TestCase):
 
     def test_does_not_mutate_the_mechanical_scan_report(self) -> None:
         # Running the recalculation must never change scan-global-trace-closure.py's own P0/P1
-        # sets -- it is a read-only, additive review pass.
-        before = json.loads(
-            (ROOT / ".onsure/requirement-universe/global-trace-scan-report.json").read_text(encoding="utf-8"))
+        # sets -- it is a read-only, additive review pass. Materialize the report first so this
+        # test is independent of test ordering and a pre-existing ignored .onsure directory.
         import contextlib
         import io
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            MODULE.main()
+        before = json.loads(
+            (ROOT / ".onsure/requirement-universe/global-trace-scan-report.json").read_text(encoding="utf-8"))
 
         with contextlib.redirect_stdout(io.StringIO()):
             MODULE.main()
