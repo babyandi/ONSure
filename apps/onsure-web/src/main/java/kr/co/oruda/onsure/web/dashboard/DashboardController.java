@@ -18,7 +18,7 @@ public class DashboardController {
     @GetMapping("/")
     String dashboard(Model model) {
         var projects = coreRead.projects();
-        model.addAttribute("productName", "ONSure Enterprise Web");
+        model.addAttribute("productName", "Tego Enterprise Web");
         model.addAttribute("status", "SELF_VALIDATION_NONFINAL");
         model.addAttribute("coreAvailability", projects.availability().name());
         model.addAttribute("coreUnavailableReason", projects.reason());

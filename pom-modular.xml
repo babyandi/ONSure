@@ -6,6 +6,8 @@
   <artifactId>onsure-modular-parent</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
+  <name>Tego Modular Parent</name>
+  <description>Tego modular build retaining ONSure-compatible artifact coordinates</description>
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

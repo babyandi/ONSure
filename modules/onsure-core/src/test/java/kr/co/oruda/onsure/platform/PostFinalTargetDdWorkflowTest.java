@@ -38,9 +38,9 @@ class PostFinalTargetDdWorkflowTest {
         Map<String, Object> envelope = new PostFinalTargetWorkflowDispatcher(
                 temp, AuthenticatedWorkflowIdentity.localAdministrator()).dispatch(operation, validRequest(operation));
         assertEquals(PostFinalTargetWorkflowDispatcher.CONTRACT, envelope.get("contract"));
-        assertEquals("POST_FINAL_TARGET_DD_FAIL_CLOSED", envelope.get("route"));
+        assertEquals("POST_FINAL_TARGET_DD_QUALIFICATION_AWARE_FAIL_CLOSED", envelope.get("route"));
         assertEquals(false, envelope.get("final_claim_allowed"));
-        assertEquals("NOT_QUALIFIED", envelope.get("semantic_completion"));
+        assertEquals("NONPOSITIVE", envelope.get("semantic_completion"));
         assertFailClosedResult(envelope);
     }
 
@@ -60,17 +60,17 @@ class PostFinalTargetDdWorkflowTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> result = (Map<String, Object>) envelope.get("result");
         assertEquals("HOLD", result.get("decision"));
-        assertEquals(List.of("SEMANTIC_EVALUATOR_NOT_QUALIFIED"), result.get("blocking_reasons"));
+        assertEquals(List.of("SEMANTIC_EVALUATOR_NOT_INDEPENDENTLY_QUALIFIED"), result.get("blocking_reasons"));
         assertEquals(false, result.get("claim_strengthening_allowed"));
         assertEquals(false, result.get("external_effect_performed"));
         assertEquals(false, result.get("final_claim_allowed"));
     }
 
     @Test
-    void runtimeDenominatorIsExactlyFortyUniqueOperations() {
+    void runtimeDenominatorIsExactlyFortyTwoUniqueOperations() {
         var operations = new DdAssuranceOperationRuntime().operations();
-        assertEquals(40, operations.size());
-        assertEquals(40, operations.stream().distinct().count());
+        assertEquals(42, operations.size());
+        assertEquals(42, operations.stream().distinct().count());
     }
 
     @Test
@@ -130,15 +130,12 @@ class PostFinalTargetDdWorkflowTest {
     }
 
     @Test
-    void registeredButNotIndependentlyQualifiedEvaluatorStillReturnsHold() {
+    void partialQualificationMetadataIsRejected() {
         DdSemanticEvaluator evaluator = evaluator("PASS_NONFINAL", List.of(), List.of("receipt://qualified"), true, false);
-        var registration = new DdSemanticEvaluatorRegistry.Registration(
-                evaluator, "eval-001", "1.0", "a".repeat(64), true, false);
-        var runtime = new DdAssuranceOperationRuntime(new DdSemanticEvaluatorRegistry(List.of(registration)));
-        Map<String, Object> result = runtime.execute("assurance.visibility-evidence.evaluate",
-                validRequest("assurance.visibility-evidence.evaluate"));
-        assertEquals("HOLD", result.get("decision"));
-        assertEquals(List.of("SEMANTIC_EVALUATOR_NOT_QUALIFIED"), result.get("blocking_reasons"));
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new DdSemanticEvaluatorRegistry.Registration(
+                        evaluator, "eval-001", "1.0", "a".repeat(64), true, false));
+        assertTrue(error.getMessage().contains("DD_EVALUATOR_PARTIAL_QUALIFICATION_FORBIDDEN"));
     }
 
     @Test

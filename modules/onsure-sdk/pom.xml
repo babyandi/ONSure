@@ -9,7 +9,7 @@
     <relativePath>../../pom-modular.xml</relativePath>
   </parent>
   <artifactId>onsure-sdk</artifactId>
-  <name>ONSure versioned public SDK</name>
+  <name>Tego versioned public SDK</name>
   <dependencies>
     <dependency>
       <groupId>kr.co.oruda.onsure</groupId>

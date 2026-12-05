@@ -21,7 +21,7 @@ class ApiClient {
     const configured = vscode.workspace.getConfiguration('onsure').get('localApiUrl');
     const value = String(configured || '').replace(/\/$/, '');
     if (!/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{2,5}$/.test(value)) {
-      throw new Error('ONSure Local API must use an explicit loopback HTTP URL.');
+      throw new Error('Tego Local API must use an explicit loopback HTTP URL.');
     }
     return value;
   }
@@ -30,13 +30,13 @@ class ApiClient {
     let token = await this.context.secrets.get(TOKEN_KEY);
     if (!token) {
       token = await vscode.window.showInputBox({
-        title: 'ONSure Local API Token',
+        title: 'Tego Local API Token',
         prompt: 'Enter the token from ONSURE_LOCAL_API_TOKEN.',
         password: true,
         ignoreFocusOut: true,
         validateInput: value => value.length >= 32 ? undefined : 'Token must contain at least 32 characters.'
       });
-      if (!token) throw new Error('ONSure Local API token is required.');
+      if (!token) throw new Error('Tego Local API token is required.');
       await this.context.secrets.store(TOKEN_KEY, token);
     }
     return token;
@@ -170,7 +170,7 @@ function item(label, description, icon, command, children) {
 
 function workspaceRoot() {
   const folder = vscode.workspace.workspaceFolders?.[0];
-  if (!folder) throw new Error('Open a workspace folder before using ONSure.');
+  if (!folder) throw new Error('Open a workspace folder before using Tego.');
   return folder.uri.fsPath;
 }
 
@@ -190,7 +190,7 @@ async function showJson(title, value) {
     content: JSON.stringify(value, null, 2)
   });
   await vscode.window.showTextDocument(document, { preview: false });
-  vscode.window.setStatusBarMessage(`ONSure: ${title}`, 5000);
+  vscode.window.setStatusBarMessage(`Tego: ${title}`, 5000);
 }
 
 async function selectJsonFile(title) {
@@ -247,10 +247,10 @@ async function activate(context) {
   const views = providers.map((provider, index) =>
     vscode.window.createTreeView(VIEW_IDS[index], { treeDataProvider: provider }));
   const refreshViews = () => providers.forEach(provider => provider.refresh());
-  const output = vscode.window.createOutputChannel('ONSure');
+  const output = vscode.window.createOutputChannel('Tego');
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  statusBar.text = '$(shield) ONSure: NON_FINAL';
-  statusBar.tooltip = 'ONSure self-validation is nonfinal until independent gates pass.';
+  statusBar.text = '$(shield) Tego: NON_FINAL';
+  statusBar.tooltip = 'Tego self-validation is nonfinal until independent gates pass.';
   statusBar.command = 'onsure.refresh';
   const existingToken = await context.secrets.get(TOKEN_KEY);
   if (existingToken) {
@@ -273,7 +273,7 @@ async function activate(context) {
     if (!decision.allowed) throw new Error(`Work mode policy denied ${operation}: ${decision.reason}`);
     const workflow = await vscode.window.withProgress({
       location: vscode.ProgressLocation.Notification,
-      title: `ONSure: ${title}`,
+      title: `Tego: ${title}`,
       cancellable: false
     }, () => client.workflow(operation, request));
     await context.workspaceState.update(LAST_WORKFLOW_KEY, operation);
@@ -290,7 +290,7 @@ async function activate(context) {
     vscode.commands.registerCommand('onsure.configure', async () => {
       const current = vscode.workspace.getConfiguration('onsure').get('localApiUrl') || 'http://127.0.0.1:47311';
       const url = await vscode.window.showInputBox({
-        title: 'ONSure Local API URL',
+        title: 'Tego Local API URL',
         value: String(current),
         validateInput: value => /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d{2,5}\/?$/.test(value)
           ? undefined : 'Use a loopback URL such as http://127.0.0.1:47311.'
@@ -298,7 +298,7 @@ async function activate(context) {
       if (url) await vscode.workspace.getConfiguration('onsure').update(
         'localApiUrl', url.replace(/\/$/, ''), vscode.ConfigurationTarget.Workspace);
       const token = await vscode.window.showInputBox({
-        title: 'ONSure Local API Token', password: true, ignoreFocusOut: true,
+        title: 'Tego Local API Token', password: true, ignoreFocusOut: true,
         validateInput: value => value.length >= 32 ? undefined : 'Token must contain at least 32 characters.'
       });
       if (token) await context.secrets.store(TOKEN_KEY, token);
@@ -306,7 +306,7 @@ async function activate(context) {
     }),
     vscode.commands.registerCommand('onsure.clearToken', async () => {
       await context.secrets.delete(TOKEN_KEY);
-      vscode.window.showInformationMessage('ONSure Local API token cleared.');
+      vscode.window.showInformationMessage('Tego Local API token cleared.');
     }),
     vscode.commands.registerCommand('onsure.selectMode', async () => {
       const current = context.workspaceState.get(WORK_MODE_KEY)
@@ -317,10 +317,10 @@ async function activate(context) {
           description: mode === current ? 'Current mode' : mode === 'OFFLINE'
             ? 'Network and external providers prohibited' : 'Policy and approval gated'
         })),
-        { title: 'ONSure Work Mode', placeHolder: 'Select a fail-closed work mode.' });
+        { title: 'Tego Work Mode', placeHolder: 'Select a fail-closed work mode.' });
       if (!selected) return;
       await context.workspaceState.update(WORK_MODE_KEY, selected.label);
-      statusBar.text = `$(shield) ONSure: ${selected.label} / NON_FINAL`;
+      statusBar.text = `$(shield) Tego: ${selected.label} / NON_FINAL`;
       output.appendLine(`[${new Date().toISOString()}] MODE_CHANGE:${current}->${selected.label}:SELF_VALIDATION_NONFINAL`);
       refreshViews();
     }),
@@ -344,7 +344,7 @@ async function activate(context) {
         }, 'Learning program');
         await context.workspaceState.update(LAST_PROFILE_KEY, outputFile);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure program learning failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego program learning failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.runValidation', async () => {
@@ -365,13 +365,13 @@ async function activate(context) {
           target_id: targetId
         }, 'Running validation');
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure validation failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego validation failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.runWorkflowRequest', async () => {
       try {
         const selected = await vscode.window.showOpenDialog({
-          title: 'Select ONSure Workflow Request JSON',
+          title: 'Select Tego Workflow Request JSON',
           canSelectMany: false,
           canSelectFiles: true,
           canSelectFolders: false,
@@ -388,7 +388,7 @@ async function activate(context) {
         }
         await executeWorkflow(envelope.operation, envelope.request, envelope.operation);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure workflow failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego workflow failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.approvePlan', async () => {
@@ -403,7 +403,7 @@ async function activate(context) {
           plan_file: planFile, signed_approval_receipt: receiptFile
         }, `${review.scope} plan approval`);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure plan approval failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego plan approval failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.applyApprovedPatch', async () => {
@@ -419,7 +419,7 @@ async function activate(context) {
           approval_receipt_file: receiptFile
         }, `${review.scope} hunk approval`);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure approved patch failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego approved patch failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.installDeploymentPackage', async () => {
@@ -451,7 +451,7 @@ async function activate(context) {
         }
         await executeWorkflow('deployment.install', request, `Installing deployment version ${version}`);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure deployment install failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego deployment install failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.rollbackDeployment', async () => {
@@ -476,7 +476,7 @@ async function activate(context) {
         if (answer !== 'Roll Back') return;
         await executeWorkflow('deployment.rollback', request, `Rolling back to deployment version ${targetVersion}`);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure deployment rollback failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego deployment rollback failed: ${error.message}`);
       }
     }),
     vscode.commands.registerCommand('onsure.openLastArtifact', async () => {
@@ -486,12 +486,12 @@ async function activate(context) {
         const artifact = await vscode.window.showQuickPick([
           'validation-report.json', 'program-profile.json', 'execution-plan.json',
           'behavior-profile.json', 'review-result.json', 'evidence-based-rca.json', 'patch-plan.json'
-        ], { title: 'ONSure Run Artifact' });
+        ], { title: 'Tego Run Artifact' });
         if (!artifact) return;
         const result = await client.request('/v1/run-artifact', 'POST', { run_root: runRoot, artifact });
         await showJson(artifact, result.body);
       } catch (error) {
-        vscode.window.showErrorMessage(`ONSure artifact open failed: ${error.message}`);
+        vscode.window.showErrorMessage(`Tego artifact open failed: ${error.message}`);
       }
     })
   );
