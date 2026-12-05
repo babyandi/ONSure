@@ -1,5 +1,6 @@
 {
   "contract": "ONSURE_GLOBAL_TRACE_SCAN_REPORT_V1",
+  "universe_directory": ".onsure/requirement-universe",
   "final_claim_allowed": false,
   "lock_eligible": false,
   "methodology_note": "Mechanical severity heuristic: an orphan dimension is escalated to P0 only when claim_effect=POSITIVE_CLAIM_GATE and criticality=CRITICAL and the dimension is REQUIREMENT_WITHOUT_CONTRACT_WHERE_MACHINE_ENFORCEMENT_REQUIRED or REQUIREMENT_WITHOUT_EVIDENCE_PATH; all other found orphans are P1. This approximates but does not replace the human/semantic judgment described in 90_GLOBAL_TRACE_CLOSURE_SCANNER_DESIGN.md SS6.",
