@@ -40,6 +40,10 @@ def load(path: str) -> dict:
 
 
 def main() -> int:
+    universe_snapshot = ROOT / ".onsure/requirement-universe/requirement-universe-snapshot.json"
+    if not universe_snapshot.exists():
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "generate-requirement-universe.py")],
+                       cwd=ROOT, check=True, capture_output=True)
     subprocess.run([sys.executable, str(ROOT / "scripts" / "scan-global-trace-closure.py")],
                     cwd=ROOT, check=True, capture_output=True)
     trace_report = load(".onsure/requirement-universe/global-trace-scan-report.json")
